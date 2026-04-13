@@ -1,0 +1,3921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>YSD Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #0a0c10;
+  --surface: #0f1117;
+  --surface2: #13161b;
+  --card: #1a1e28;
+  --border: #232838;
+  --accent: #cc2b2b;
+  --accent2: #b52222;
+  --text: #e8eaf0;
+  --muted: #7b8299;
+  --tag-bg: #1e2330;
+  --tag-text: #a0aabf;
+  --highlight: rgba(204,43,43,0.13);
+  --match-bg: rgba(204,43,43,0.08);
+  --hi-text: #f08080;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Barlow', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ── Tab Bar ── */
+.tab-bar {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  display: flex;
+  align-items: stretch;
+  padding: 0 20px;
+  padding-top: env(safe-area-inset-top);
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+.tab-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 14px 18px 14px 0;
+  border-right: 1px solid var(--border);
+  border-top: none; border-left: none; border-bottom: none;
+  margin-right: 16px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  position: relative;
+  transition: color 0.15s;
+}
+.tab-logo:hover { color: #ff5555; }
+.tab-logo .wx-tooltip {
+  position: absolute;
+  bottom: -26px; left: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  padding: 3px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 400;
+}
+.tab-logo:hover .wx-tooltip { opacity: 1; }
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  padding: 14px 18px 11px;
+  text-transform: uppercase;
+  transition: color 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+  margin-bottom: -2px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ════════════════════════════════════════════════════
+   JOB SITES LIST PAGE
+════════════════════════════════════════════════════ */
+.js-subheader {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 12px;
+  position: sticky;
+  top: 52px;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+.js-subheader-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.js-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+  flex: 1;
+}
+.btn-add-site {
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 6px 13px;
+  text-transform: uppercase;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.btn-add-site:hover { background: var(--accent2); }
+.btn-export-site {
+  background: var(--border);
+  border: none;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px;
+  padding: 6px 11px;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.btn-export-site:hover { background: var(--card); color: var(--text); }
+
+.js-search-row { display: flex; gap: 8px; align-items: center; }
+#jsSearch {
+  flex: 1;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  padding: 8px 12px 8px 36px;
+  outline: none;
+  transition: border-color 0.2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%237b8299' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 11px center;
+  -webkit-appearance: none;
+}
+#jsSearch:focus { border-color: var(--accent); }
+#jsSearch::placeholder { color: var(--muted); }
+#jsClearBtn {
+  background: var(--border); border: none; border-radius: 6px; color: var(--muted);
+  cursor: pointer; font-size: 12px; padding: 8px 12px; font-family: 'Barlow', sans-serif;
+  transition: background 0.2s, color 0.2s; white-space: nowrap;
+}
+#jsClearBtn:hover { background: var(--card); color: var(--text); }
+.js-stats { color: var(--muted); font-size: 11px; letter-spacing: 0.5px; margin-top: 8px; text-transform: uppercase; }
+.js-stats span { color: var(--accent); font-weight: 600; }
+
+.js-main { padding: 16px; max-width: 960px; margin: 0 auto; }
+.js-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+
+.js-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 13px 15px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  position: relative;
+}
+.js-card:hover { background: #1f2536; border-color: var(--accent); transform: translateY(-2px); }
+.js-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.js-card-num { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; }
+.js-card-arrow { color: var(--muted); font-size: 14px; transition: color 0.15s; }
+.js-card:hover .js-card-arrow { color: var(--accent); }
+.js-card-name { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.25; letter-spacing: 0.3px; }
+.js-card-name mark { background: var(--highlight); color: var(--accent); border-radius: 2px; padding: 0 1px; }
+.js-card-addr { font-size: 12px; color: #8a96b0; line-height: 1.4; }
+.js-card-addr mark { background: var(--highlight); color: var(--accent); border-radius: 2px; padding: 0 1px; }
+.js-card-footer { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.js-tag { background: var(--tag-bg); border: 1px solid var(--border); border-radius: 4px; color: var(--tag-text); font-size: 11px; padding: 2px 7px; font-weight: 500; letter-spacing: 0.3px; }
+.js-no-results { text-align: center; padding: 60px 20px; color: var(--muted); grid-column: 1/-1; }
+.js-no-results .icon { font-size: 36px; margin-bottom: 10px; }
+.js-no-results h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; color: var(--text); margin-bottom: 6px; }
+
+/* ════════════════════════════════════════════════════
+   SITE DETAIL PAGE
+════════════════════════════════════════════════════ */
+#page-detail { display: none; }
+#page-detail.active { display: block; }
+
+.detail-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  position: sticky;
+  top: 52px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+.btn-back {
+  background: var(--border);
+  border: none;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+.btn-back:hover { background: var(--card); color: var(--text); }
+.detail-header-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.btn-detail-edit, .btn-detail-del {
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px;
+  padding: 7px 13px;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-detail-edit { background: var(--border); color: var(--muted); }
+.btn-detail-edit:hover { background: var(--card); color: var(--text); }
+.btn-detail-del { background: rgba(204,43,43,0.15); color: var(--accent); }
+.btn-detail-del:hover { background: rgba(204,43,43,0.3); }
+
+.detail-body { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+
+/* Map embed */
+.detail-map-wrap {
+  width: 100%;
+  height: 240px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+  position: relative;
+  background: var(--card);
+}
+.detail-map-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+.map-no-address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted);
+  font-size: 13px;
+  flex-direction: column;
+  gap: 8px;
+}
+.map-no-address .map-icon { font-size: 32px; }
+
+/* Detail info card */
+.detail-info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.detail-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-info-row:last-child { border-bottom: none; }
+.detail-info-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  width: 80px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.detail-info-value { font-size: 14px; color: var(--text); line-height: 1.5; flex: 1; }
+.detail-info-value a { color: var(--accent); text-decoration: none; }
+.detail-info-value a:hover { text-decoration: underline; }
+
+.detail-map-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.detail-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+.detail-map-btn:hover { background: #2a3050; color: var(--text); border-color: #5a6280; }
+.detail-map-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.detail-map-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+/* ── Add/Edit Modal ── */
+.js-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.js-modal-overlay.open { display: flex; }
+.js-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px 26px 20px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+.js-modal h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.js-field { margin-bottom: 13px; }
+.js-field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.js-field input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 14px;
+  padding: 8px 11px;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.js-field input:focus { border-color: var(--accent); }
+.js-field input::placeholder { color: var(--muted); }
+.js-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--border); }
+.btn-js-save { background: var(--accent); border: none; border-radius: 6px; color: #fff; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 8px 20px; text-transform: uppercase; transition: background 0.2s; }
+.btn-js-save:hover { background: var(--accent2); }
+.btn-js-cancel { background: var(--border); border: none; border-radius: 6px; color: var(--muted); cursor: pointer; font-family: 'Barlow', sans-serif; font-size: 13px; padding: 8px 16px; transition: background 0.2s, color 0.2s; }
+.btn-js-cancel:hover { background: var(--card); color: var(--text); }
+
+/* Confirm */
+.confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 600; align-items: center; justify-content: center; padding: 20px; }
+.confirm-overlay.open { display: flex; }
+.confirm-box { background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 26px; width: 100%; max-width: 340px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); text-align: center; }
+.confirm-box h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.confirm-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+.confirm-box strong { color: var(--text); }
+.confirm-btns { display: flex; gap: 8px; justify-content: center; }
+.btn-do-delete { background: var(--accent); border: none; border-radius: 6px; color: #fff; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 8px 20px; text-transform: uppercase; transition: background 0.2s; }
+.btn-do-delete:hover { background: var(--accent2); }
+.btn-no-delete { background: var(--border); border: none; border-radius: 6px; color: var(--muted); cursor: pointer; font-family: 'Barlow', sans-serif; font-size: 13px; padding: 8px 16px; transition: background 0.2s, color 0.2s; }
+.btn-no-delete:hover { background: var(--card); color: var(--text); }
+
+/* ════════════════════════════════════════════════════
+   CREW PAGE
+════════════════════════════════════════════════════ */
+.crew-subheader {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 12px;
+  position: sticky;
+  top: 52px;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+.crew-subheader-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.crew-sub-title { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text); flex: 1; }
+.crew-top-actions { display: flex; gap: 7px; align-items: center; }
+
+.btn-add-crew {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 7px; border: 1.5px solid var(--accent);
+  background: none; color: var(--accent);
+  font-family: 'Barlow', sans-serif; font-size: 13px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-appearance: none;
+}
+.btn-add-crew:hover { background: rgba(204,43,43,0.1); }
+
+.btn-edit-mode {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 7px; border: 1.5px solid var(--border);
+  background: none; color: var(--muted);
+  font-family: 'Barlow', sans-serif; font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-edit-mode.active { border-color: #f5a623; color: #f5a623; background: rgba(245,166,35,0.08); }
+.btn-edit-mode:hover { border-color: var(--text); color: var(--text); }
+
+.crew-search-wrap { position: relative; }
+.crew-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+#crewSearch {
+  width: 100%;
+  padding: 10px 13px 10px 36px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  transition: border-color 0.2s;
+}
+#crewSearch:focus { border-color: var(--accent); }
+#crewSearch::placeholder { color: var(--muted); }
+
+.crew-stats-bar { display: flex; align-items: center; padding: 7px 20px; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.crew-stats-bar b { color: var(--accent); font-weight: 600; }
+
+.crew-main { padding: 12px 16px calc(2rem + env(safe-area-inset-bottom)); max-width: 860px; margin: 0 auto; }
+
+.crew-block { margin-bottom: .8rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color .2s; }
+.crew-block.highlighted { border-color: var(--accent); }
+.crew-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); cursor: pointer; -webkit-user-select: none; user-select: none; }
+.crew-header:active { background: var(--surface2); }
+.c-name { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text); flex: 1; min-width: 0; }
+.crew-header.hl .c-name { color: var(--accent); }
+.crew-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.crew-count { font-size: 11px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 99px; padding: 2px 8px; letter-spacing: .04em; text-transform: uppercase; }
+.icon-btn { background: none; border: none; cursor: pointer; padding: 5px 6px; border-radius: 5px; font-size: 13px; line-height: 1; }
+.icon-btn.edit { color: var(--muted); }
+.icon-btn.edit:hover { color: var(--text); background: var(--surface2); }
+.icon-btn.del { color: #c0392b; }
+.icon-btn.del:hover { color: #e74c3c; background: var(--surface2); }
+.toggle-btn { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; transition: transform .2s; flex-shrink: 0; }
+.crew-block.collapsed .toggle-btn { transform: rotate(-90deg); }
+
+.workers-table { width: 100%; border-collapse: collapse; }
+.workers-table tr { border-top: 1px solid var(--border); }
+.workers-table td { padding: 9px 14px; font-size: 13px; color: var(--text); }
+.workers-table td.phone { color: var(--text); font-size: 12px; white-space: nowrap; }
+.workers-table td.acts { text-align: right; padding: 5px 8px; white-space: nowrap; }
+.workers-table tr.match { background: var(--match-bg); }
+.workers-table tr.match td { color: var(--hi-text); }
+
+/* Worker name clickable */
+.worker-name-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.worker-name-btn:hover { color: var(--text); text-decoration-color: var(--text); }
+.workers-table tr.match .worker-name-btn { color: var(--hi-text); }
+
+/* Edit mode row actions */
+.row-edit-acts { display: none; gap: 4px; }
+.edit-mode-active .row-edit-acts { display: flex; }
+
+.add-row td { padding: 6px 10px; }
+.add-btn { width: 100%; padding: 7px; background: none; border: 1px dashed var(--border); border-radius: 6px; color: var(--muted); font-size: 12px; cursor: pointer; text-align: center; font-family: 'Barlow', sans-serif; }
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+mark { background: transparent; color: var(--accent); font-weight: 600; }
+.crew-no-results { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+
+/* ── Edit mode banner ── */
+.edit-mode-banner {
+  display: none;
+  background: rgba(245,166,35,0.1);
+  border-bottom: 1px solid rgba(245,166,35,0.3);
+  padding: 7px 20px;
+  font-size: 12px;
+  color: #f5a623;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+.edit-mode-banner.visible { display: block; }
+
+/* ── Worker Popout ── */
+.worker-popout-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 500;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.worker-popout-overlay.open { display: flex; }
+
+@media (min-width: 500px) {
+  .worker-popout-overlay { align-items: center; padding: 20px; }
+  .worker-popout { border-radius: 14px; max-width: 360px; }
+}
+
+.worker-popout {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+.worker-popout-header {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.worker-popout-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.worker-popout-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  flex: 1;
+}
+.worker-popout-crew {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.worker-popout-close {
+  background: var(--border);
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.worker-popout-close:hover { background: var(--card); color: var(--text); }
+
+.worker-popout-body { padding: 16px; }
+.worker-info-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.worker-info-icon { font-size: 18px; flex-shrink: 0; }
+.worker-info-detail { flex: 1; min-width: 0; }
+.worker-info-detail .wlabel { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+.worker-info-detail .wvalue { font-size: 14px; color: var(--text); margin-top: 1px; }
+.worker-info-detail a { color: var(--accent); text-decoration: none; }
+.worker-info-detail a:hover { text-decoration: underline; }
+
+.worker-popout-actions { display: flex; gap: 8px; margin-top: 16px; }
+.btn-wp-edit, .btn-wp-del {
+  flex: 1;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 10px;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+.btn-wp-edit { background: var(--border); color: var(--muted); }
+.btn-wp-edit:hover { background: var(--card); color: var(--text); }
+.btn-wp-del { background: rgba(204,43,43,0.18); color: var(--accent); }
+.btn-wp-del:hover { background: rgba(204,43,43,0.32); }
+
+/* ── Crew Modal ── */
+.crew-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 550; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.crew-overlay.hidden { display: none; }
+.crew-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 400px; padding: 1.5rem; }
+.crew-modal h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; letter-spacing: .04em; }
+.crew-modal label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; margin-top: 1rem; }
+.crew-modal label:first-of-type { margin-top: 0; }
+.crew-modal input { width: 100%; padding: 10px 12px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px; outline: none; -webkit-appearance: none; }
+.crew-modal input:focus { border-color: var(--accent); }
+.crew-modal-btns { display: flex; gap: 10px; margin-top: 1.5rem; }
+.crew-modal-btns .cbtn { flex: 1; justify-content: center; padding: 9px; }
+.cbtn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 7px; border: 1.5px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 13px; cursor: pointer; }
+.cbtn.primary { border-color: var(--accent); color: var(--accent); }
+.cbtn:active { background: var(--border); }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--card); border: 1px solid var(--accent);
+  border-radius: 6px; color: var(--text); font-size: 12px;
+  padding: 9px 18px; opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 700; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 500px) {
+  .tab-bar { padding: 0 12px; }
+  .tab-logo { font-size: 17px; padding-right: 12px; margin-right: 8px; }
+  .tab-btn { font-size: 12px; padding: 12px 10px 9px; }
+  .js-subheader, .crew-subheader { padding: 12px 12px 10px; top: 48px; }
+  .detail-header { top: 48px; }
+  .js-main, .crew-main { padding: 12px 10px; }
+  .js-grid { grid-template-columns: 1fr; }
+  .detail-map-wrap { height: 180px; }
+}
+
+/* ════════════════════════════════════════════════
+   PROJECT MANAGERS TAB + DROPDOWN
+════════════════════════════════════════════════ */
+.pm-tab-wrap { position:relative; flex-shrink:0; display:flex; align-items:stretch; }
+.pm-arrow { font-size:10px; margin-left:3px; display:inline-block; transition:transform 0.2s; }
+.pm-arrow.open { transform:rotate(180deg); }
+.pm-dropdown {
+  display:none; position:absolute; top:calc(100% + 2px); left:0;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; min-width:160px; z-index:400;
+  box-shadow:0 8px 32px rgba(0,0,0,0.55); overflow:hidden;
+}
+.pm-dropdown.open { display:block; }
+.pm-item {
+  display:block; width:100%; padding:13px 18px;
+  background:none; border:none; border-bottom:1px solid var(--border);
+  color:var(--text); font-family:'Barlow Condensed',sans-serif;
+  font-size:14px; font-weight:600; letter-spacing:0.5px; text-align:left;
+  cursor:pointer; transition:background 0.15s, color 0.15s;
+}
+.pm-item:last-child { border-bottom:none; }
+.pm-item:hover { background:var(--card); color:var(--accent); }
+
+/* ── PM Page layout ── */
+.pm-subheader-bar { top:52px; }
+.pm-back-row { display:flex; align-items:center; gap:10px; flex:1; }
+.pm-view-title { flex:1; min-width:0; }
+.pm-subtitle { color:var(--muted); font-size:11px; letter-spacing:0.5px; text-transform:uppercase; margin-top:6px; }
+.pm-content-wrap { max-width:600px; margin:0 auto; padding:0 14px 80px; }
+
+/* ── PM Job site cards ── */
+.pm-job-section-label {
+  font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+  letter-spacing:3px; color:var(--accent); text-transform:uppercase;
+  border-left:3px solid var(--accent); padding-left:10px; margin-bottom:12px;
+}
+.pm-job-card {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  margin-bottom:8px; padding:13px 15px;
+  display:flex; align-items:center; gap:12px;
+  transition:background 0.15s, border-color 0.15s;
+}
+.pm-job-card:hover { background:#1f2536; border-color:var(--accent); }
+.pm-job-name { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:600; color:var(--text); }
+.pm-job-meta { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.5; }
+.pm-job-actions { display:flex; gap:6px; margin-left:auto; flex-shrink:0; }
+.pm-job-map-btn {
+  color:var(--muted); border:1px solid var(--border); background:var(--surface2);
+  text-decoration:none; border-radius:6px; font-size:11px; padding:4px 8px;
+  transition:background 0.15s;
+}
+.pm-job-map-btn:hover { background:var(--card); color:var(--text); }
+.pm-job-edit-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; color:var(--muted); font-size:11px; padding:4px 8px;
+  cursor:pointer; transition:background 0.15s, color 0.15s;
+}
+.pm-job-edit-btn:hover { background:var(--card); color:var(--text); }
+.pm-job-del-btn {
+  background:rgba(204,43,43,0.12); border:1px solid rgba(204,43,43,0.25);
+  border-radius:6px; color:var(--accent); font-size:11px; padding:4px 8px;
+  cursor:pointer; transition:background 0.15s;
+}
+.pm-job-del-btn:hover { background:rgba(204,43,43,0.28); }
+.pm-empty-msg { color:var(--muted); font-size:13px; font-style:italic; padding:14px 0 6px; }
+
+/* ── EC Divider ── */
+.pm-ec-divider { display:flex; align-items:center; gap:10px; margin:28px 0 16px; }
+.pm-ec-divider-line { flex:1; height:1px; background:var(--border); }
+.pm-ec-divider-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; white-space:nowrap; }
+
+/* ── PM Add Job Modal ── */
+.pm-add-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72);
+  z-index:500; align-items:center; justify-content:center; padding:20px;
+}
+.pm-add-overlay.open { display:flex; }
+.pm-add-modal {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:24px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(0,0,0,0.6);
+}
+.pm-add-modal h2 {
+  font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700;
+  letter-spacing:1px; text-transform:uppercase; color:var(--accent);
+  margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border);
+}
+
+/* ════════════════════════════════════════════════
+   EMERGENCY CONTACTS BOTTOM SHEET
+════════════════════════════════════════════════ */
+.sh-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:450; backdrop-filter:blur(3px); }
+.sh-overlay.active { display:block; }
+.sh-modal {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--surface); border-radius:16px 16px 0 0;
+  border-top:3px solid var(--accent);
+  z-index:451; max-height:90vh; overflow-y:auto;
+  display:none; transform:translateY(100%);
+  transition:transform 0.3s cubic-bezier(0.32,0.72,0,1);
+}
+.sh-modal.open { display:block; }
+.sh-modal.visible { transform:translateY(0); }
+.sh-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 6px; }
+.sh-modal-header { display:flex; align-items:center; justify-content:space-between; padding:10px 20px 14px; border-bottom:1px solid var(--border); }
+.sh-modal-title { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text); }
+.sh-modal-close { width:28px; height:28px; background:var(--border); border:none; border-radius:50%; color:var(--muted); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+.sh-modal-close:hover { background:var(--card); color:var(--text); }
+.sh-pane-pad { padding:18px 20px 30px; }
+.sh-icon-row { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+.sh-icon-big { width:56px; height:56px; border-radius:50%; background:var(--surface2); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:1.6rem; flex-shrink:0; }
+.sh-m-role { font-size:10px; font-weight:700; color:var(--accent); letter-spacing:2px; text-transform:uppercase; margin-bottom:3px; font-family:'Barlow Condensed',sans-serif; }
+.sh-m-name { font-size:1.2rem; font-weight:700; color:var(--text); }
+.sh-info-row { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.sh-info-row:last-of-type { border-bottom:none; }
+.sh-info-icon { font-size:1rem; width:22px; text-align:center; flex-shrink:0; margin-top:1px; }
+.sh-info-label { font-size:9px; font-weight:700; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:2px; font-family:'Barlow Condensed',sans-serif; }
+.sh-info-value { font-size:14px; color:var(--text); font-weight:500; }
+.sh-info-value a { color:var(--accent); text-decoration:none; }
+.sh-info-value a:hover { text-decoration:underline; }
+.sh-actions-row { display:flex; gap:10px; margin-top:24px; }
+.sh-btn-call { flex:1; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; text-align:center; display:block; transition:background 0.15s; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.5px; }
+.sh-btn-call:hover { background:var(--accent2); }
+.sh-btn-edit { padding:12px 14px; background:var(--border); color:var(--muted); border:1px solid var(--border); border-radius:8px; font-size:13px; cursor:pointer; font-family:'Barlow',sans-serif; transition:all 0.15s; }
+.sh-btn-edit:hover { background:var(--card); color:var(--text); }
+.sh-btn-delete { padding:12px 12px; background:rgba(204,43,43,0.12); color:var(--accent); border:1px solid rgba(204,43,43,0.3); border-radius:8px; font-size:14px; cursor:pointer; transition:all 0.15s; }
+.sh-btn-delete:hover { background:rgba(204,43,43,0.25); }
+.sh-del-confirm { display:none; background:rgba(204,43,43,0.07); border:1px solid rgba(204,43,43,0.3); border-radius:8px; padding:14px; margin-top:14px; text-align:center; }
+.sh-del-confirm.active { display:block; }
+.sh-del-confirm p { font-size:13px; color:#cc8888; margin-bottom:12px; }
+.sh-del-btns { display:flex; gap:10px; }
+.sh-btn-confirm-del { flex:1; padding:10px; background:var(--accent); color:#fff; border:none; border-radius:7px; font-size:13px; font-weight:700; cursor:pointer; }
+.sh-btn-cancel-del  { flex:1; padding:10px; background:var(--border); color:var(--muted); border:none; border-radius:7px; font-size:13px; cursor:pointer; }
+
+/* EC cards inside PM page */
+.sh-card {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  margin-bottom:8px; padding:13px 15px;
+  display:flex; align-items:center; gap:12px;
+  cursor:pointer; transition:background 0.15s,border-color 0.15s; user-select:none;
+}
+.sh-card:hover { background:#1f2536; border-color:var(--accent); }
+.sh-card-911 { background:rgba(204,43,43,0.07); border-color:rgba(204,43,43,0.3); }
+.sh-card-911:hover { background:rgba(204,43,43,0.14); }
+.sh-card-icon { width:42px; height:42px; border-radius:50%; background:var(--surface2); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.sh-card-icon.medical { border-color:#cc4400; }
+.sh-card-role { font-size:10px; font-weight:700; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:2px; font-family:'Barlow Condensed',sans-serif; }
+.sh-card-name { font-size:15px; font-weight:600; color:var(--text); font-family:'Barlow Condensed',sans-serif; }
+.sh-card-phone { font-size:12px; color:var(--accent); font-weight:600; margin-top:2px; }
+.sh-card-addr { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4; }
+.sh-chevron { color:var(--muted); font-size:14px; flex-shrink:0; }
+.sh-section-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.sh-section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; color:var(--accent); text-transform:uppercase; border-left:3px solid var(--accent); padding-left:10px; }
+.sh-section-add { background:none; border:none; color:var(--border); font-size:11px; font-weight:700; cursor:pointer; padding:2px 0; transition:color 0.15s; font-family:'Barlow',sans-serif; }
+.sh-section-add:hover { color:var(--accent); }
+
+/* Map preview */
+.sh-map-wrap { width:100%; height:180px; border-radius:10px; overflow:hidden; border:1px solid var(--border); margin-bottom:14px; background:var(--card); }
+.sh-map-wrap iframe { width:100%; height:100%; border:none; display:block; }
+.sh-map-btns { display:flex; gap:8px; margin-bottom:14px; }
+.sh-map-open-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--accent); font-size:12px; font-weight:600; text-decoration:none; font-family:'Barlow',sans-serif; transition:background 0.15s, border-color 0.15s; }
+.sh-map-open-btn:hover { background:var(--card); border-color:var(--accent); }
+
+/* Forms */
+.sh-fg { margin-bottom:14px; }
+.sh-fl { font-size:9px; font-weight:700; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; display:block; font-family:'Barlow Condensed',sans-serif; }
+.sh-fi { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:7px; color:var(--text); font-size:14px; padding:10px 12px; font-family:'Barlow',sans-serif; outline:none; transition:border-color 0.15s; -webkit-appearance:none; }
+.sh-fi:focus { border-color:var(--accent); }
+.sh-fi::placeholder { color:var(--muted); }
+.sh-form-actions { display:flex; gap:10px; margin-top:18px; }
+.sh-btn-save { flex:1; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; transition:background 0.15s; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.5px; }
+.sh-btn-save:hover { background:var(--accent2); }
+.sh-btn-cancel-form { padding:12px 16px; background:var(--border); color:var(--muted); border:none; border-radius:8px; font-size:13px; cursor:pointer; font-family:'Barlow',sans-serif; }
+
+
+/* ══════════════════════════════════════
+   WEATHER PANEL OVERLAY
+══════════════════════════════════════ */
+.wx-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 600;
+  display: flex; align-items: flex-start; justify-content: flex-start;
+  padding-top: 52px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.wx-overlay.open { pointer-events: all; opacity: 1; }
+.wx-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 0 0 14px 0;
+  width: 100%; max-width: 500px;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  transform: translateY(-14px);
+  transition: transform 0.22s cubic-bezier(.4,0,.2,1);
+  box-shadow: 6px 6px 40px rgba(0,0,0,0.7);
+}
+.wx-overlay.open .wx-panel { transform: translateY(0); }
+.wx-panel::-webkit-scrollbar { width: 4px; }
+.wx-panel::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+.wx-panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: var(--surface); z-index: 5;
+}
+.wx-panel-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--text); }
+.wx-panel-title span { color: var(--accent); }
+.wx-close {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--muted); cursor: pointer; font-size: 15px;
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  transition: color 0.15s, border-color 0.15s;
+}
+.wx-close:hover { color: var(--text); border-color: var(--accent); }
+.wx-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.wx-alert {
+  background: rgba(204,43,43,0.1); border: 1px solid rgba(204,43,43,0.35);
+  border-left: 3px solid var(--accent); border-radius: 7px;
+  padding: 9px 12px; font-size: 12px; color: #f08080;
+  display: flex; align-items: flex-start; gap: 7px;
+}
+.wx-hero {
+  background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  padding: 16px 18px; display: grid;
+  grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+}
+.wx-temp { font-family: 'Barlow Condensed', sans-serif; font-size: 76px; font-weight: 700; line-height: 1; color: var(--text); }
+.wx-temp sup { font-size: 26px; color: var(--accent); vertical-align: super; }
+.wx-feels { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.wx-cond { text-align: center; }
+.wx-cond-icon { font-size: 40px; }
+.wx-cond-label { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text); margin-top: 4px; }
+.wx-hilo { text-align: right; }
+.wx-hilo-row { display: flex; gap: 14px; justify-content: flex-end; }
+.wx-hilo-lbl { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.wx-hilo-val { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1; }
+.wx-hilo-val.hi { color: #f5a623; } .wx-hilo-val.lo { color: #60a5fa; }
+.wx-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.wx-stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+  padding: 10px 8px; text-align: center;
+}
+.wx-stat-icon { font-size: 16px; margin-bottom: 3px; }
+.wx-stat-lbl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.wx-stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); line-height: 1; }
+.wx-stat-sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
+.wx-section-lbl {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--muted);
+  padding-bottom: 5px; border-bottom: 1px solid var(--border);
+}
+.wx-site-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
+.wx-site-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+  padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start;
+}
+.wx-site-icon { font-size: 20px; flex-shrink: 0; }
+.wx-site-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+.wx-site-val { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1; }
+.wx-site-desc { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+.wx-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
+.wx-badge-ok   { background: rgba(34,197,94,0.12); color: #22c55e; border: 1px solid rgba(34,197,94,0.25); }
+.wx-badge-warn { background: rgba(245,166,35,0.12); color: #f5a623; border: 1px solid rgba(245,166,35,0.25); }
+.wx-badge-bad  { background: rgba(204,43,43,0.12); color: #f08080; border: 1px solid rgba(204,43,43,0.25); }
+.wx-hourly-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.wx-hourly-scroll::-webkit-scrollbar { height: 3px; }
+.wx-hourly-scroll::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+.wx-hourly-row { display: flex; gap: 5px; min-width: max-content; padding-bottom: 2px; }
+.wx-hour {
+  background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+  padding: 9px 8px; text-align: center; min-width: 58px; flex-shrink: 0;
+}
+.wx-hour.now { border-color: var(--accent); background: rgba(204,43,43,0.08); }
+.wx-hour-time { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.wx-hour.now .wx-hour-time { color: var(--accent); font-weight: 700; }
+.wx-hour-icon { font-size: 17px; margin-bottom: 3px; }
+.wx-hour-temp { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); line-height: 1; }
+.wx-hour-rain { font-size: 9px; color: #60a5fa; margin-top: 2px; }
+.wx-hour-wind { font-size: 9px; color: var(--muted); margin-top: 1px; }
+.wx-forecast { background: var(--card); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.wx-fc-row {
+  display: grid; grid-template-columns: 76px 24px 1fr 38px 38px 42px;
+  gap: 6px; align-items: center; padding: 10px 12px;
+  border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.wx-fc-row:last-child { border-bottom: none; }
+.wx-fc-row.wx-fc-head { background: #13161b; padding: 7px 12px; border-bottom: 2px solid var(--accent); }
+.wx-fc-row.wx-fc-head span { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wx-fc-row.wx-today { background: rgba(204,43,43,0.05); }
+.wx-fc-day { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; }
+.wx-fc-day small { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+.wx-fc-icon { font-size: 18px; text-align: center; }
+.wx-fc-desc { font-size: 10.5px; color: var(--muted); }
+.wx-fc-hi { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: #f5a623; text-align: right; }
+.wx-fc-lo { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: #60a5fa; text-align: right; }
+.wx-fc-rain { font-size: 10px; color: #60a5fa; text-align: right; }
+.wx-daylight {
+  background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  padding: 12px 16px; display: flex; align-items: center;
+}
+.wx-sun-item { flex: 1; text-align: center; }
+.wx-sun-lbl { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.wx-sun-icon { font-size: 22px; margin-bottom: 2px; }
+.wx-sun-time { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: #f5c842; }
+.wx-sun-div { width: 1px; height: 44px; background: var(--border); margin: 0 10px; flex-shrink: 0; }
+.wx-day-center { flex: 1.2; text-align: center; }
+.wx-day-val { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+.wx-day-lbl { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+.wx-safety {
+  background: rgba(204,43,43,0.06); border: 1px solid rgba(204,43,43,0.22);
+  border-left: 3px solid var(--accent); border-radius: 8px; padding: 11px 14px;
+}
+.wx-safety-title {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 7px; display: flex; align-items: center; gap: 5px;
+}
+.wx-safety-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.wx-safety-list li { font-size: 11px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+.wx-safety-list li::before { content: '▸'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+.wx-live-dot { display: inline-block; width: 6px; height: 6px; background: #22c55e; border-radius: 50%; margin-right: 4px; animation: wxblink 1.5s ease-in-out infinite; }
+@keyframes wxblink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.wx-updated { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 5px; }
+.wx-panel-footer { text-align: center; font-size: 10px; color: var(--muted); padding: 10px 16px 14px; border-top: 1px solid var(--border); letter-spacing: 0.3px; }
+
+</style>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDSBcCn65ncHd1KgDMkHe3aqx_6HmCdLnM",
+    authDomain: "ysd-app-127.firebaseapp.com",
+    projectId: "ysd-app-127",
+    storageBucket: "ysd-app-127.firebasestorage.app",
+    messagingSenderId: "630399081481",
+    appId: "1:630399081481:web:fb0b3e00bf8358126bacd8",
+    measurementId: "G-FV5ZHBHG3V"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  window._ysdDB = db;
+
+  // Expose Firestore helpers globally
+  window._fsDoc      = doc;
+  window._fsSetDoc   = setDoc;
+  window._fsGetDoc   = getDoc;
+  window._fsColl     = collection;
+  window._fsGetDocs  = getDocs;
+  window._fsDeleteDoc = deleteDoc;
+
+  // Seed admin if not exists
+  async function seedAdmin() {
+    const ref = doc(db, 'users', 'jorge');
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        name: 'Jorge Vasquez',
+        pin: 'Y0rch127',
+        role: 'admin',
+        tabs: { sites: true, crew: true, pm: true, weather: true, groupchat: true, dm: true },
+        createdAt: Date.now()
+      });
+    } else {
+      // Always ensure admin has all permissions including new ones
+      const data = snap.data();
+      const tabs = data.tabs || {};
+      if (!tabs.groupchat || !tabs.dm) {
+        await setDoc(ref, {
+          ...data,
+          tabs: { ...tabs, groupchat: true, dm: true }
+        });
+      }
+    }
+  }
+  seedAdmin();
+
+  // ── Messaging Firebase helpers (reuse already-imported functions) ──
+  const { addDoc, query, orderBy, limitToLast, onSnapshot } =
+    await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+
+  window._fsAddMsg = async (db, channelKey, data) => {
+    const colRef = window._fsColl(db, 'messages_' + channelKey);
+    await addDoc(colRef, data);
+  };
+  window._fsDeleteMsg = async (db, channelKey, msgId) => {
+    const ref = window._fsDoc(db, 'messages_' + channelKey, msgId);
+    await window._fsDeleteDoc(ref);
+  };
+  window._fsMsgQuery = (channelKey) => {
+    const colRef = window._fsColl(db, 'messages_' + channelKey);
+    return query(colRef, orderBy('timestamp', 'asc'), limitToLast(100));
+  };
+  window._fsMsgListen = (q, callback) => {
+    return onSnapshot(q, callback);
+  };
+
+  // Auto-login from remember-me — use timeout to ensure non-module JS is ready
+  function initAuth() {
+    const saved = localStorage.getItem('ysd_remembered');
+    if (saved) {
+      try {
+        const u = JSON.parse(saved);
+        window._ysdCurrentUser = u;
+        if (typeof applyUserSession === 'function') {
+          applyUserSession(u);
+        } else {
+          setTimeout(initAuth, 100);
+        }
+      } catch(e) {
+        if (typeof showLoginScreen === 'function') showLoginScreen();
+        else setTimeout(() => showLoginScreen(), 100);
+      }
+    } else {
+      if (typeof showLoginScreen === 'function') showLoginScreen();
+      else setTimeout(() => showLoginScreen(), 100);
+    }
+  }
+  // Run after a short delay to ensure all scripts are parsed
+  setTimeout(initAuth, 150);
+</script>
+
+<style>
+/* ── Login Screen ── */
+#ysdLoginScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #0a0c10;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px;
+  font-family: 'Barlow', sans-serif;
+}
+.login-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42px; font-weight: 700;
+  color: #cc2b2b; letter-spacing: 6px;
+  margin-bottom: 4px;
+}
+.login-sub {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: #7b8299; margin-bottom: 32px;
+}
+.login-card {
+  background: #0f1117; border: 1px solid #232838;
+  border-top: 3px solid #cc2b2b;
+  border-radius: 14px; padding: 28px 24px;
+  width: 100%; max-width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+.login-label {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: #7b8299; margin-bottom: 8px; font-weight: 600;
+}
+.login-user-select {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;
+  max-height: 180px; overflow-y: auto;
+}
+.login-user-btn {
+  background: #1a1e28; border: 1px solid #232838; border-radius: 8px;
+  padding: 11px 14px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
+  color: #e8eaf0;
+}
+.login-user-btn:hover { border-color: #cc2b2b; background: #1e2330; }
+.login-user-btn.selected { border-color: #cc2b2b; background: rgba(204,43,43,0.1); }
+.login-user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #cc2b2b; display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+  color: #fff; flex-shrink: 0;
+}
+.login-user-info { flex: 1; }
+.login-user-name { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+.login-user-role { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #7b8299; }
+.login-pin-display {
+  display: flex; gap: 8px; justify-content: center;
+  margin-bottom: 16px; min-height: 44px; align-items: center;
+}
+.pin-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid #232838; background: transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pin-dot.filled { background: #cc2b2b; border-color: #cc2b2b; }
+.pin-dot.shake { animation: pinshake 0.35s ease; }
+@keyframes pinshake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+.login-pin-input {
+  width: 100%; background: #1a1e28; border: 1px solid #232838; border-radius: 8px;
+  padding: 12px 14px; font-size: 18px; letter-spacing: 6px; color: #e8eaf0;
+  text-align: center; margin-bottom: 12px; font-family: 'Barlow Condensed', sans-serif;
+  outline: none; transition: border-color 0.15s;
+}
+.login-pin-input:focus { border-color: #cc2b2b; }
+.login-pin-input.error { border-color: #cc2b2b; animation: pinshake 0.35s ease; }
+.login-pin-pad {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+.pin-key {
+  background: #1a1e28; border: 1px solid #232838; border-radius: 9px;
+  padding: 14px 8px; font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 700; color: #e8eaf0; cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+  text-align: center; -webkit-tap-highlight-color: transparent;
+}
+.pin-key:active { background: rgba(204,43,43,0.15); border-color: #cc2b2b; transform: scale(0.94); }
+.pin-key.delete { font-size: 16px; color: #7b8299; }
+.pin-key.go { background: #cc2b2b; border-color: #cc2b2b; color: #fff; }
+.pin-key.go:active { background: #b52222; }
+.login-remember {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: #7b8299; cursor: pointer;
+  margin-bottom: 14px;
+}
+.login-remember input { accent-color: #cc2b2b; width: 14px; height: 14px; }
+.login-error {
+  color: #f08080; font-size: 11px; text-align: center;
+  min-height: 16px; margin-bottom: 8px; letter-spacing: 0.5px;
+}
+.login-loading {
+  text-align: center; color: #7b8299; font-size: 11px;
+  letter-spacing: 2px; padding: 12px 0;
+}
+
+/* ── Admin Panel ── */
+#adminPanel {
+  position: fixed; inset: 0; z-index: 8000;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  display: none; align-items: flex-start; justify-content: center;
+  padding: 20px 16px; overflow-y: auto;
+}
+#adminPanel.open { display: flex; }
+.admin-card {
+  background: #0f1117; border: 1px solid #232838;
+  border-top: 3px solid #cc2b2b; border-radius: 14px;
+  width: 100%; max-width: 480px; padding: 22px 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  margin: auto;
+}
+.admin-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #232838;
+}
+.admin-title {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 16px;
+  font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #e8eaf0;
+}
+.admin-title span { color: #cc2b2b; }
+.admin-close {
+  background: none; border: 1px solid #232838; border-radius: 6px;
+  color: #7b8299; cursor: pointer; font-size: 15px;
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+}
+.admin-section-lbl {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: #7b8299; font-weight: 600; margin-bottom: 10px;
+  padding-bottom: 5px; border-bottom: 1px solid #232838;
+}
+.admin-user-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.admin-user-row {
+  background: #1a1e28; border: 1px solid #232838; border-radius: 9px;
+  padding: 12px 14px;
+}
+.admin-user-row-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.admin-user-row-name {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
+}
+.admin-user-row-role {
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #7b8299;
+}
+.admin-tab-toggles { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.admin-tab-toggle {
+  padding: 3px 9px; border-radius: 5px; font-size: 9px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border: 1px solid #232838;
+  background: #13161b; color: #7b8299; transition: all 0.15s;
+}
+.admin-tab-toggle.on { background: rgba(204,43,43,0.12); color: #f08080; border-color: rgba(204,43,43,0.4); }
+.admin-user-actions { display: flex; gap: 6px; margin-top: 8px; }
+.admin-btn {
+  flex: 1; padding: 7px; border-radius: 6px; font-size: 10px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; cursor: pointer; border: 1px solid #232838;
+  background: #13161b; color: #7b8299; transition: all 0.15s;
+}
+.admin-btn:hover { border-color: #cc2b2b; color: #f08080; }
+.admin-btn.danger { color: #f08080; border-color: rgba(204,43,43,0.3); }
+.admin-btn.danger:hover { background: rgba(204,43,43,0.12); }
+.admin-add-form {
+  background: #1a1e28; border: 1px solid #232838; border-radius: 9px;
+  padding: 14px;
+}
+.admin-input {
+  width: 100%; background: #13161b; border: 1px solid #232838; border-radius: 7px;
+  padding: 10px 12px; font-size: 14px; color: #e8eaf0; margin-bottom: 8px;
+  font-family: 'Barlow', sans-serif; outline: none; transition: border-color 0.15s;
+}
+.admin-input:focus { border-color: #cc2b2b; }
+.admin-tab-checkboxes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.admin-tab-check {
+  display: flex; align-items: center; gap: 5px; font-size: 11px; color: #7b8299;
+  cursor: pointer; background: #13161b; border: 1px solid #232838; border-radius: 6px;
+  padding: 5px 9px;
+}
+.admin-tab-check input { accent-color: #cc2b2b; }
+.admin-save-btn {
+  width: 100%; padding: 11px; background: #cc2b2b; border: none; border-radius: 8px;
+  color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 13px;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+  transition: background 0.15s;
+}
+.admin-save-btn:hover { background: #b52222; }
+
+/* Admin button in tab bar */
+.admin-tab-btn {
+  background: none; border: none; cursor: pointer; padding: 0 10px;
+  color: #7b8299; font-size: 16px; display: none; align-items: center;
+  transition: color 0.15s;
+}
+.admin-tab-btn:hover { color: #cc2b2b; }
+.admin-tab-btn.visible { display: flex; }
+
+/* ════════════════════════════════════════════
+   MESSAGING SYSTEM
+════════════════════════════════════════════ */
+#page-messages { display: none; flex-direction: column; height: calc(100vh - 52px); overflow: hidden; }
+#page-messages.active { display: flex; }
+
+.msg-sidebar {
+  display: flex; flex-direction: column;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.msg-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+}
+.msg-tab {
+  flex: 1; padding: 11px 8px; background: none; border: none;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s;
+  position: relative;
+}
+.msg-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.msg-tab .msg-badge {
+  position: absolute; top: 6px; right: 6px;
+  background: var(--accent); color: #fff; border-radius: 50%;
+  width: 14px; height: 14px; font-size: 8px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+.msg-tab .msg-badge.show { display: flex; }
+
+/* DM list */
+.dm-list { overflow-y: auto; max-height: 160px; }
+.dm-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.dm-item:hover { background: var(--card); }
+.dm-item.active { background: rgba(204,43,43,0.08); border-left: 3px solid var(--accent); }
+.dm-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+  color: #fff; flex-shrink: 0;
+}
+.dm-name { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; }
+.dm-preview { font-size: 10px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.dm-unread { background: var(--accent); color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-left: auto; flex-shrink: 0; }
+
+/* Chat area */
+.msg-chat-area {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg);
+}
+.msg-chat-header {
+  padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.msg-chat-title {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
+  letter-spacing: 1px; color: var(--text);
+}
+.msg-chat-sub { font-size: 10px; color: var(--muted); }
+.msg-messages {
+  flex: 1; overflow-y: auto; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.msg-messages::-webkit-scrollbar { width: 3px; }
+.msg-messages::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+
+.msg-bubble-wrap { display: flex; flex-direction: column; max-width: 80%; }
+.msg-bubble-wrap.mine { align-self: flex-end; align-items: flex-end; }
+.msg-bubble-wrap.theirs { align-self: flex-start; align-items: flex-start; }
+.msg-sender { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.msg-bubble {
+  padding: 9px 13px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+  word-break: break-word; position: relative;
+}
+.msg-bubble-wrap.mine .msg-bubble {
+  background: var(--accent); color: #fff; border-bottom-right-radius: 3px;
+}
+.msg-bubble-wrap.theirs .msg-bubble {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-bottom-left-radius: 3px;
+}
+.msg-bubble-wrap.announce .msg-bubble {
+  background: rgba(204,43,43,0.08); border: 1px solid rgba(204,43,43,0.3);
+  border-left: 3px solid var(--accent); border-radius: 8px; color: var(--text);
+  width: 100%;
+}
+.msg-bubble-wrap.announce { align-self: stretch; max-width: 100%; }
+.msg-time { font-size: 9px; color: var(--muted); margin-top: 3px; }
+.msg-delete-btn {
+  background: none; border: none; cursor: pointer; color: var(--muted);
+  font-size: 11px; padding: 2px 4px; opacity: 0; transition: opacity 0.15s;
+  display: none;
+}
+.msg-bubble-wrap:hover .msg-delete-btn { opacity: 1; }
+
+/* Input bar */
+.msg-input-bar {
+  display: flex; gap: 8px; padding: 10px 14px;
+  background: var(--surface); border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.msg-input {
+  flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  padding: 9px 14px; font-size: 14px; color: var(--text); font-family: 'Barlow', sans-serif;
+  outline: none; resize: none; line-height: 1.4; max-height: 100px; overflow-y: auto;
+  transition: border-color 0.15s;
+}
+.msg-input:focus { border-color: var(--accent); }
+.msg-send-btn {
+  background: var(--accent); border: none; border-radius: 50%;
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; flex-shrink: 0; transition: background 0.15s;
+  align-self: flex-end;
+}
+.msg-send-btn:hover { background: var(--accent2); }
+.msg-send-btn:disabled { background: var(--border); cursor: not-allowed; }
+.msg-empty { text-align: center; color: var(--muted); font-size: 12px; padding: 40px 20px; }
+.msg-loading { text-align: center; color: var(--muted); font-size: 11px; letter-spacing: 2px; padding: 20px; }
+
+/* Tab badge on main tab bar */
+#tab-messages { position: relative; }
+#msg-tab-badge {
+  position: absolute; top: 8px; right: 4px;
+  background: var(--accent); color: #fff; border-radius: 50%;
+  width: 14px; height: 14px; font-size: 8px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+#msg-tab-badge.show { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div id="ysdLoginScreen" style="display:none;">
+  <div class="login-logo">YSD</div>
+  <div class="login-sub">Young &amp; Sons Drywall · Field Ops</div>
+  <div class="login-card">
+    <div id="loginStepUser">
+      <div class="login-label">Select Your Name</div>
+      <div class="login-user-select" id="loginUserList">
+        <div class="login-loading">⟳ Loading users…</div>
+      </div>
+    </div>
+    <div id="loginStepPin" style="display:none;">
+      <div class="login-label" id="loginPinLabel">Enter PIN for <span id="loginPinName"></span></div>
+      <div class="login-pin-display" id="loginPinDisplay"></div>
+      <input type="password" class="login-pin-input" id="loginPinInput"
+        placeholder="Enter PIN" autocomplete="off"
+        oninput="handlePinInput(this.value)"
+        onkeydown="if(event.key==='Enter')submitLogin()"
+      />
+      <div class="login-pin-pad">
+        <button class="pin-key" onclick="pinPad('1')">1</button>
+        <button class="pin-key" onclick="pinPad('2')">2</button>
+        <button class="pin-key" onclick="pinPad('3')">3</button>
+        <button class="pin-key" onclick="pinPad('4')">4</button>
+        <button class="pin-key" onclick="pinPad('5')">5</button>
+        <button class="pin-key" onclick="pinPad('6')">6</button>
+        <button class="pin-key" onclick="pinPad('7')">7</button>
+        <button class="pin-key" onclick="pinPad('8')">8</button>
+        <button class="pin-key" onclick="pinPad('9')">9</button>
+        <button class="pin-key" onclick="pinPad('back')" style="font-size:13px;">⌫ Back</button>
+        <button class="pin-key" onclick="pinPad('0')">0</button>
+        <button class="pin-key go" onclick="submitLogin()">GO</button>
+      </div>
+      <label class="login-remember">
+        <input type="checkbox" id="rememberMe" checked> Remember me on this device
+      </label>
+      <div class="login-error" id="loginError"></div>
+      <button onclick="backToUserSelect()" style="width:100%;background:none;border:1px solid #232838;border-radius:7px;padding:9px;color:#7b8299;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:'Barlow Condensed',sans-serif;">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN PANEL
+═══════════════════════════════════════════ -->
+<div id="adminPanel">
+  <div class="admin-card">
+    <div class="admin-header">
+      <div class="admin-title">⚙️ <span>Admin</span> Panel</div>
+      <button class="admin-close" onclick="closeAdminPanel()">✕</button>
+    </div>
+
+    <div class="admin-section-lbl">Current Users</div>
+    <div class="admin-user-list" id="adminUserList">
+      <div class="login-loading">⟳ Loading…</div>
+    </div>
+
+    <div class="admin-section-lbl">Add New User</div>
+    <div class="admin-add-form">
+      <input class="admin-input" id="newUserName" placeholder="Full Name (e.g. Miguel Garibay)" />
+      <input class="admin-input" id="newUserPin" placeholder="PIN / Password" />
+      <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7b8299;margin-bottom:8px;font-weight:600;">Tab Access</div>
+      <div class="admin-tab-checkboxes">
+        <label class="admin-tab-check"><input type="checkbox" id="nc-sites" checked> Job Sites</label>
+        <label class="admin-tab-check"><input type="checkbox" id="nc-crew" checked> Crew</label>
+        <label class="admin-tab-check"><input type="checkbox" id="nc-pm"> Project Mgrs</label>
+        <label class="admin-tab-check"><input type="checkbox" id="nc-weather" checked> Weather</label>
+        <label class="admin-tab-check"><input type="checkbox" id="nc-groupchat"> Group Chat</label>
+        <label class="admin-tab-check"><input type="checkbox" id="nc-dm"> Direct Messages</label>
+      </div>
+      <button class="admin-save-btn" onclick="addNewUser()">+ Add User</button>
+      <div class="login-error" id="adminError" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-logo" onclick="toggleWeather()" aria-label="Houston Weather"><span>YSD</span><span class="wx-tooltip">☁ Houston Weather</span></button>
+  <button class="admin-tab-btn" id="adminTabBtn" onclick="openAdminPanel()" title="Admin Panel">⚙️</button>
+  <button class="tab-btn active" id="tab-sites" onclick="switchTab('sites')">Job Sites</button>
+  <button class="tab-btn" id="tab-crew" onclick="switchTab('crew')">Crew Directory</button>
+  <div class="pm-tab-wrap" id="pmTabWrap">
+    <button class="tab-btn" id="tab-pm" onclick="togglePMDropdown(event)">Project Managers <span class="pm-arrow" id="pmArrow">▾</span></button>
+    <div class="pm-dropdown" id="pmDropdown">
+      <button class="pm-item" onclick="openPM('camilo', event)">Camilo</button>
+      <button class="pm-item" onclick="openPM('isabel', event)">Isabel</button>
+      <button class="pm-item" onclick="openPM('cesar', event)">Cesar</button>
+    </div>
+  </div>
+  <button class="tab-btn" id="tab-messages" onclick="switchTab('messages')">💬 Messages<span id="msg-tab-badge"></span></button>
+  <button onclick="logout()" title="Log Out" style="background:none;border:none;cursor:pointer;padding:0 10px;color:#7b8299;font-size:13px;margin-left:auto;display:flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;font-size:11px;white-space:nowrap;" id="logoutBtn">⏻</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JOB SITES LIST
+══════════════════════════════════════════════════ -->
+<div class="page active" id="page-sites">
+  <div class="js-subheader">
+    <div class="js-subheader-top">
+      <div class="js-title">Job Site Directory</div>
+      <div style="display:flex;gap:7px;">
+        <button class="btn-export-site" onclick="jsExport()">Export JSON</button>
+        <button class="btn-add-site" onclick="jsOpenAdd()">+ Add Location</button>
+      </div>
+    </div>
+    <div class="js-search-row">
+      <input type="text" id="jsSearch" placeholder="Search by name, address, or GC…" autocomplete="off" />
+      <button id="jsClearBtn" onclick="jsClear()">Clear</button>
+    </div>
+    <div class="js-stats">Showing <span id="jsCountVis">0</span> of <span id="jsCountTotal">0</span> locations</div>
+  </div>
+  <div class="js-main">
+    <div class="js-grid" id="jsGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SITE DETAIL PAGE
+══════════════════════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="detail-header">
+    <button class="btn-back" onclick="goBackToSites()">&#8592; Back</button>
+    <div class="detail-header-title" id="detailHeaderTitle">Site Detail</div>
+    <div class="detail-header-actions">
+      <button class="btn-detail-edit" onclick="jsOpenEditDetail()">Edit</button>
+      <button class="btn-detail-del" onclick="jsOpenConfirmDetail()">Delete</button>
+    </div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     CREW PAGE
+══════════════════════════════════════════════════ -->
+<div class="page" id="page-crew">
+  <div class="crew-subheader">
+    <div class="crew-subheader-top">
+      <div class="crew-sub-title">Crew Directory</div>
+      <div class="crew-top-actions">
+        <button class="btn-edit-mode" id="btnEditMode" onclick="toggleEditMode()">&#9998; Edit</button>
+        <button class="btn-add-crew" onclick="crewOpenCrewModal()">+ Add Crew</button>
+      </div>
+    </div>
+    <div class="crew-search-wrap">
+      <span class="crew-search-icon">&#9906;</span>
+      <input type="search" id="crewSearch" placeholder="Search worker, phone, or subcontractor..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+    </div>
+  </div>
+  <div class="edit-mode-banner" id="editModeBanner">&#9998; Edit Mode — tap a worker row to edit or delete</div>
+  <div class="crew-stats-bar" id="crewStatsBar"></div>
+  <div class="crew-main" id="crewMain"></div>
+
+  <!-- Crew modal -->
+  <div class="crew-overlay hidden" id="crewOverlay" onclick="crewOverlayClick(event)">
+    <div class="crew-modal">
+      <h2 id="crewModalTitle">Add Crew</h2>
+      <label id="crewLblName">Subcontractor Name</label>
+      <input type="text" id="crewMName" placeholder="e.g. Juan Corona" autocorrect="off" autocapitalize="words"/>
+      <label id="crewLblPhone" style="display:none">Phone Number</label>
+      <input type="tel" id="crewMPhone" placeholder="e.g. 832-555-1234" style="display:none"/>
+      <div class="crew-modal-btns">
+        <button class="cbtn" onclick="crewCloseModal()">Cancel</button>
+        <button class="cbtn primary" onclick="crewSaveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Popout -->
+  <div class="worker-popout-overlay" id="workerPopout" onclick="workerPopoutBgClick(event)">
+    <div class="worker-popout">
+      <div class="worker-popout-header">
+        <div class="worker-popout-avatar" id="wpAvatar">JD</div>
+        <div style="flex:1;min-width:0;">
+          <div class="worker-popout-name" id="wpName">John Doe</div>
+          <div class="worker-popout-crew" id="wpCrew">Crew Name</div>
+        </div>
+        <button class="worker-popout-close" onclick="closeWorkerPopout()">&#10005;</button>
+      </div>
+      <div class="worker-popout-body">
+        <div class="worker-info-row">
+          <div class="worker-info-icon">📞</div>
+          <div class="worker-info-detail">
+            <div class="wlabel">Phone</div>
+            <div class="wvalue" id="wpPhone">—</div>
+          </div>
+        </div>
+        <div class="worker-info-row">
+          <div class="worker-info-icon">👷</div>
+          <div class="worker-info-detail">
+            <div class="wlabel">Subcontractor</div>
+            <div class="wvalue" id="wpCrewFull">—</div>
+          </div>
+        </div>
+        <div class="worker-popout-actions">
+          <button class="btn-wp-edit" onclick="workerPopoutEdit()">&#9998; Edit</button>
+          <button class="btn-wp-del" onclick="workerPopoutDelete()">&#10005; Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Location Modal -->
+<div class="js-modal-overlay" id="jsEditOverlay">
+  <div class="js-modal">
+    <h2 id="jsModalTitle">Add Location</h2>
+    <div class="js-field">
+      <label>Site Name *</label>
+      <input type="text" id="jsF-name" placeholder="e.g. Kelsey Seybold Main Campus" />
+    </div>
+    <div class="js-field">
+      <label>Address</label>
+      <input type="text" id="jsF-address" placeholder="e.g. 2727 West Holcombe, Houston, TX 77030" />
+    </div>
+    <div class="js-field">
+      <label>GC / Notes</label>
+      <input type="text" id="jsF-notes" placeholder="e.g. Gamma – #3845" />
+    </div>
+    <div class="js-modal-actions">
+      <button class="btn-js-cancel" onclick="jsCloseModal()">Cancel</button>
+      <button class="btn-js-save" onclick="jsSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Location -->
+<div class="confirm-overlay" id="jsConfirmOverlay">
+  <div class="confirm-box">
+    <h3>Delete Location?</h3>
+    <p>This will remove <strong id="jsDeleteName"></strong> from the directory.</p>
+    <div class="confirm-btns">
+      <button class="btn-no-delete" onclick="jsCloseConfirm()">Cancel</button>
+      <button class="btn-do-delete" onclick="jsConfirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     PROJECT MANAGERS PAGE
+══════════════════════════════════════════════════ -->
+<div class="page" id="page-pm">
+
+  <!-- Sub-header -->
+  <div class="js-subheader pm-subheader-bar">
+    <div class="js-subheader-top">
+      <div class="pm-back-row">
+        <button class="btn-back" onclick="closePMView()">&#8592; Back</button>
+        <div class="js-title pm-view-title" id="pmViewTitle">Project Manager</div>
+      </div>
+      <button class="btn-add-site" style="font-size:11px;padding:5px 12px;" onclick="pmOpenAddJob()">+ Add Job Site</button>
+    </div>
+    <div class="pm-subtitle" id="pmViewSubtitle">Job Sites</div>
+  </div>
+
+  <!-- Content -->
+  <div class="pm-content-wrap">
+    <div id="pmJobSitesSection"></div>
+    <div id="pmEmergencySection"></div>
+  </div>
+
+  <!-- Overlay for contact bottom sheet -->
+  <div class="sh-overlay" id="shOverlay" onclick="shCloseModal()"></div>
+
+  <!-- Contact Bottom Sheet Modal -->
+  <div class="sh-modal" id="shModal">
+    <div class="sh-handle"></div>
+    <div class="sh-modal-header">
+      <div class="sh-modal-title" id="shModalTitle">Contact Details</div>
+      <button class="sh-modal-close" onclick="shCloseModal()">✕</button>
+    </div>
+
+    <!-- VIEW PANE -->
+    <div id="shPaneView" class="sh-pane-pad">
+      <div class="sh-icon-row">
+        <div class="sh-icon-big" id="shMIcon"></div>
+        <div>
+          <div class="sh-m-role" id="shMRole"></div>
+          <div class="sh-m-name" id="shMName"></div>
+        </div>
+      </div>
+      <div id="shMapPreview"></div>
+      <div id="shMInfoRows"></div>
+      <div class="sh-actions-row" id="shMActions"></div>
+      <div class="sh-del-confirm" id="shDelConfirm">
+        <p>Are you sure you want to remove this contact?</p>
+        <div class="sh-del-btns">
+          <button class="sh-btn-confirm-del" onclick="shConfirmDelete()">Yes, Delete</button>
+          <button class="sh-btn-cancel-del" onclick="document.getElementById('shDelConfirm').classList.remove('active')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT PANE -->
+    <div id="shPaneEdit" class="sh-pane-pad" style="display:none;">
+      <div class="sh-fg"><label class="sh-fl">Full Name</label><input class="sh-fi" id="shEName" type="text" placeholder="Full name"></div>
+      <div class="sh-fg"><label class="sh-fl">Role / Title</label><input class="sh-fi" id="shERole" type="text" placeholder="e.g. Safety Officer"></div>
+      <div class="sh-fg"><label class="sh-fl">Primary Phone</label><input class="sh-fi" id="shEPhone" type="tel" placeholder="e.g. 832-000-0000"></div>
+      <div class="sh-fg"><label class="sh-fl">Secondary Phone</label><input class="sh-fi" id="shEPhone2" type="tel" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Email Address</label><input class="sh-fi" id="shEEmail" type="email" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Address</label><input class="sh-fi" id="shEAddress" type="text" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Notes</label><input class="sh-fi" id="shENotes" type="text" placeholder="Optional notes"></div>
+      <div class="sh-form-actions">
+        <button class="sh-btn-save" onclick="shSaveEdit()">Save Changes</button>
+        <button class="sh-btn-cancel-form" onclick="shShowPane('view')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ADD CONTACT PANE -->
+    <div id="shPaneAdd" class="sh-pane-pad" style="display:none;">
+      <div class="sh-fg"><label class="sh-fl">Full Name *</label><input class="sh-fi" id="shAName" type="text" placeholder="Full name"></div>
+      <div class="sh-fg"><label class="sh-fl">Role / Title *</label><input class="sh-fi" id="shARole" type="text" placeholder="e.g. Site Supervisor"></div>
+      <div class="sh-fg"><label class="sh-fl">Primary Phone *</label><input class="sh-fi" id="shAPhone" type="tel" placeholder="e.g. 832-000-0000"></div>
+      <div class="sh-fg"><label class="sh-fl">Secondary Phone</label><input class="sh-fi" id="shAPhone2" type="tel" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Email Address</label><input class="sh-fi" id="shAEmail" type="email" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Address</label><input class="sh-fi" id="shAAddress" type="text" placeholder="Optional"></div>
+      <div class="sh-fg"><label class="sh-fl">Notes</label><input class="sh-fi" id="shANotes" type="text" placeholder="Optional notes"></div>
+      <div class="sh-fg">
+        <label class="sh-fl">Section</label>
+        <select class="sh-fi" id="shASection">
+          <option value="site">Site Personnel</option>
+          <option value="emergency">Emergency Services</option>
+          <option value="medical">Occupational Health</option>
+        </select>
+      </div>
+      <div class="sh-form-actions">
+        <button class="sh-btn-save" onclick="shSaveAdd()">Add Contact</button>
+        <button class="sh-btn-cancel-form" onclick="shCloseModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PM Add / Edit Job Site Modal -->
+<div class="pm-add-overlay" id="pmAddOverlay" onclick="if(event.target===this)pmCloseAddJob()">
+  <div class="pm-add-modal">
+    <h2 id="pmJobModalTitle">Add Job Site</h2>
+    <input type="hidden" id="pmJEditId" value="">
+    <div class="sh-fg"><label class="sh-fl">Job Site Name *</label><input class="sh-fi" id="pmJName" type="text" placeholder="e.g. Sheldon Null Middle School"></div>
+    <div class="sh-fg"><label class="sh-fl">Address</label><input class="sh-fi" id="pmJAddr" type="text" placeholder="e.g. 12117 Garrett Rd, Houston, TX 77044"></div>
+    <div class="sh-fg"><label class="sh-fl">GC / Notes</label><input class="sh-fi" id="pmJNotes" type="text" placeholder="e.g. Division One – #3843"></div>
+    <div class="sh-form-actions">
+      <button class="sh-btn-save" id="pmJobSaveBtn" onclick="pmSaveAddJob()">Add Site</button>
+      <button class="sh-btn-cancel-form" onclick="pmCloseAddJob()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tab switching ────────────────────────────────────────────────────────────
+let currentTab = 'sites';
+function switchTab(tab) {
+  currentTab = tab;
+  pmActive = null;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('page-' + tab).classList.add('active');
+  if (tab !== 'sites') {
+    document.getElementById('page-detail').classList.remove('active');
+  }
+  // Load live data from Firebase when switching tabs
+  if (tab === 'sites')    { jsLoadFromFirebase(); }
+  if (tab === 'crew')     { crewLoad().then(() => crewRender()); }
+  if (tab === 'messages') { onEnterMessages(); }
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// JOB SITES DATA
+// ════════════════════════════════════════════════════════════════════════════
+let jsLocations = [
+  {"num":1,"name":"Addicks Fire & Safety (Fire Extinguisher)","address":"1800 Sherwood Forest Suite B1, Houston, TX 77043","notes":"Vendor"},
+  {"num":2,"name":"Alvin ISD Alvin Elementary School Replacement","address":"1901 W. South, Alvin, TX 77511","notes":"Gamma"},
+  {"num":3,"name":"Alvin ISD Bennett Elementary School","address":"9235 N. Inspiration Way, Manvel, TX 77578","notes":"Gamma"},
+  {"num":4,"name":"Alvin Junior High School #9","address":"3704 Davenport Pkwy, Iowa Colony, TX 77583","notes":""},
+  {"num":5,"name":"Amazing Place West","address":"621 Circle DeMatel, Houston, TX 77094","notes":"Mission – #3865"},
+  {"num":6,"name":"Best Blueprint – Printing Services","address":"Houston, TX","notes":"Vendor"},
+  {"num":7,"name":"Black Elementary School Renovation","address":"14155 Grant Rd, Cypress, TX 77429","notes":"Division 1"},
+  {"num":8,"name":"Bobcat – Porter, TX","address":"24415 US Highway 59, Porter, TX 77365","notes":"Stewart Builders – #3857"},
+  {"num":9,"name":"Bridgeland Mass Timber Office Building","address":"20203 Bridgeland Creek Pkwy, Cypress, TX 77433","notes":"Tellepsen – #3778"},
+  {"num":10,"name":"BTU Administration Building","address":"2611 N. Earl Rudder Fwy, Bryan, TX 77803","notes":"Collier Construction – #3784"},
+  {"num":11,"name":"Carson 288 – Building D","address":"2920 Airport Blvd, Houston, TX 77051","notes":"EE Reed – #3877"},
+  {"num":12,"name":"CFISD Bang Elementary School Renovation","address":"8900 Rio Grande Dr, Houston, TX 77064","notes":"Division 1"},
+  {"num":13,"name":"CFISD M. Robinson Elementary School","address":"4321 Westfield Village Dr, Katy, TX 77449","notes":"Division One – #3872"},
+  {"num":14,"name":"CFISD New Elementary School #59","address":"Miramesa Dr, Cypress, TX 77433","notes":"Division 1"},
+  {"num":15,"name":"CFISD Postman Elementary School","address":"18425 West Rd, Cypress, TX 77433","notes":"Division 1 – #3873"},
+  {"num":16,"name":"CFISD Sampson Elementary School","address":"16002 Coles Crossing Dr N, Cypress, TX 77429","notes":"Division 1 – #3874"},
+  {"num":17,"name":"CFISD Windfern HS Repurpose","address":"12630 Windfern Rd, Houston, TX 77064","notes":"Division One – #3964"},
+  {"num":18,"name":"Channelview DeZavala","address":"16150 Second St, Channelview, TX 77530","notes":""},
+  {"num":19,"name":"City of Huntsville City Hall Municipal Complex","address":"1212 Avenue M, Huntsville, TX 77340","notes":"Christensen – #3837"},
+  {"num":20,"name":"Crosby ISD Crosby High School Additions","address":"333 Red Summit Dr, Crosby, TX 77532","notes":"Gamma – #3925"},
+  {"num":21,"name":"Crosspoint Church Campus Renovation","address":"4601 Bellaire Blvd, Bellaire, TX 77401","notes":""},
+  {"num":22,"name":"Danish Elementary School Renovation","address":"11850 Fallbrook Dr, Houston, TX 77065","notes":"Division 1"},
+  {"num":23,"name":"Discovery Church","address":"13730 Cypress North Houston Rd, Cypress, TX 77429","notes":"MACO – #3853"},
+  {"num":24,"name":"DPISD Deer Park High School South CTE Expansion","address":"710 W. Augustine St, Deer Park, TX 77536","notes":"Durotech – #3835"},
+  {"num":25,"name":"Emery Weiner School Sports and Engineering Complex","address":"9825 Stella Link, Houston, TX 77025","notes":"Harvey Builders – #3926"},
+  {"num":26,"name":"Emmott Elementary School Renovation","address":"11750 Steepleway Blvd, Houston, TX 77065","notes":"Division 1"},
+  {"num":27,"name":"Episcopal High School – Visual & Performing Arts Complex","address":"4650 Bissonnet St, Bellaire, TX 77401","notes":"Gamma – #3889"},
+  {"num":28,"name":"Fort Bend County ESD 6 Fire Station","address":"6400 Highway 36, Rosenberg, TX 77471","notes":"Christensen – #3771"},
+  {"num":29,"name":"Foster Road Collaborative","address":"21309 Foster Rd, Spring, TX 77388","notes":"MISSION"},
+  {"num":30,"name":"Gen Park 2","address":"12515 Lockwood Rd, Houston, TX 77044","notes":"EE Reed – #3861"},
+  {"num":31,"name":"Grand Parkway Medical Office Building","address":"6424 East River Park Drive, Sugar Land, TX 77479","notes":""},
+  {"num":32,"name":"Grogans Mill – Library and Community Center","address":"2250 Buckthorne Pl, Spring, TX 77380","notes":"O'Donnell/Snider – #3939"},
+  {"num":33,"name":"Hope Media Group at Valley Ranch","address":"New Caney, TX 77357","notes":"Tellepsen – #3878"},
+  {"num":34,"name":"Houston Cardiovascular Associates – Museo Plaza MOB","address":"5115 Fannin St, 8th Floor, Houston, TX 77004","notes":"MISSION"},
+  {"num":35,"name":"Houston's First Baptist Church Sienna","address":"4309 Sienna Pkwy, Missouri City, TX 77459","notes":"Brookstone – #3811"},
+  {"num":36,"name":"Jersey Meadow New Golf Clubhouse","address":"8502 Rio Grande St, Jersey Village, TX 77040","notes":"Brookstone"},
+  {"num":37,"name":"Kelsey Seybold Atascocita","address":"17818 West Lake Houston Pkwy, Houston, TX 77346","notes":"Gamma – #3845"},
+  {"num":38,"name":"Kelsey Seybold Cancer Center Clear Lake","address":"18833 Gulf Freeway, Webster, TX 77598","notes":"Gamma – #3844"},
+  {"num":39,"name":"Kelsey Seybold Cypress Mini-Hub MOB","address":"13126 FM 1960 Rd W, Houston, TX 77065","notes":"Gamma – #3829"},
+  {"num":40,"name":"Kelsey Seybold Fort Bend Medical Clinic Expansion","address":"11555 University Blvd, Sugar Land, TX 77478","notes":"Gamma"},
+  {"num":41,"name":"Kelsey Seybold Main Campus","address":"2727 West Holcombe, Houston, TX 77030","notes":""},
+  {"num":42,"name":"Kelsey Seybold NE Mini Hub","address":"8303 N Sam Houston Pkwy E, Humble, TX 77396","notes":"Gamma – #3823"},
+  {"num":43,"name":"Kelsey Seybold North Grand Parkway","address":"Holzwarth Rd, Spring, TX 77389","notes":""},
+  {"num":44,"name":"Kelsey Seybold Rosenberg","address":"23337 Southwest Freeway, Richmond, TX 77469","notes":"Gamma – #3851"},
+  {"num":45,"name":"Kelsey Seybold West Grand Parkway Hub","address":"2530 W. Grand Pkwy N, Houston, TX 77449","notes":"Gamma – #3903"},
+  {"num":46,"name":"Kelsey Seybold West Woodlands","address":"33003 Egypt Lane, Magnolia, TX 77354","notes":"Gamma – #3847"},
+  {"num":47,"name":"LSC – Visual Performing Arts Building","address":"20515 TX-249, Houston, TX 77070","notes":"DUROTECH"},
+  {"num":48,"name":"Magnolia ISD Junior High School No. 3","address":"11750 FM 1488, Magnolia, TX 77354","notes":"Stewart Builders – #3840"},
+  {"num":49,"name":"Magnolia ISD New Intermediate School #3","address":"11735 FM 1488, Magnolia, TX 77354","notes":"Stewart Builders – #3825"},
+  {"num":50,"name":"Memorial Middle School","address":"12550 Vindon Dr, Houston, TX 77024","notes":""},
+  {"num":51,"name":"Mitek Phase II – Building 3","address":"1318 Bammel Rd, Houston, TX 77073","notes":"EE Reed – #3876"},
+  {"num":52,"name":"Montgomery ISD New CTE and AG Science Center","address":"1520 Lone Star Pkwy, Montgomery, TX 77356","notes":"Stewart Builders – #3892"},
+  {"num":53,"name":"NCISD Highlands Elementary School","address":"1800 Cumberland Blvd, Porter, TX 77365","notes":"Gamma – #3916"},
+  {"num":54,"name":"NCISD West Fork High School Phase II","address":"180 Sorters McClellan Rd, Kingwood, TX 77339","notes":"Durotech – #3836"},
+  {"num":55,"name":"North Fairbanks Industrial","address":"7810 Fairbanks North Houston Rd, Houston, TX 77040","notes":"DE Harvey"},
+  {"num":56,"name":"North Houston Service Center Maintenance Bay Renovation","address":"13921 North Freeway, Houston, TX 77090","notes":"Christensen – #3809"},
+  {"num":57,"name":"Occucare – Blue Ash Drive","address":"15621 Blue Ash Dr, Ste 170, Houston, TX 77090","notes":"Vendor"},
+  {"num":58,"name":"Select Physical Therapy","address":"281-442-6861","notes":"Vendor"},
+  {"num":59,"name":"Ser Niños","address":"5840 Glenmont Dr, Houston, TX 77081","notes":""},
+  {"num":60,"name":"Sheldon Null Middle School Addition","address":"12117 Garrett Rd, Houston, TX 77044","notes":"Division One – #3843"},
+  {"num":61,"name":"Southwest Orthopedic","address":"6560 Fannin St, Houston, TX 77030","notes":"#1016"},
+  {"num":62,"name":"Tomball ISD Tomball High School #3","address":"Tomball, TX","notes":"Gamma – #3893"},
+  {"num":63,"name":"Townsen Memorial Hospital – West","address":"5850 Rogerdale Rd, Suite 150, Houston, TX 77072","notes":"EE Reed – #3890"},
+  {"num":64,"name":"Waller ISD New Education Services Center","address":"20735 Stokes Rd, Waller, TX 77484","notes":"Stewart Builders – #3891"},
+  {"num":65,"name":"Waller ISD New Elementary School #7","address":"10330 Prairieland Crossing, Cypress, TX 77433","notes":"Durotech – PO#3815"},
+  {"num":66,"name":"Walnut Street Retail","address":"3520 E. Walnut St, Pearland, TX 77581","notes":"Patriot Commercial – #3901"},
+  {"num":67,"name":"YES Prep Elementary – Hobby Campus","address":"7660 Hansen Rd, Houston, TX 77061","notes":"Durotech – #3854"},
+  {"num":68,"name":"YES Prep Elementary – Southwest Campus","address":"5212 Anderson Rd, Houston, TX 77053","notes":"Durotech – #3824"},
+  {"num":69,"name":"YES Prep White Oak Elementary School","address":"6343 Deihl Rd, Houston, TX 77092","notes":"Durotech – #3923"}
+];
+
+let jsEditingNum = null, jsDeleteNum = null, jsDetailNum = null;
+
+// ── Firebase sync for Job Sites ──
+async function jsLoadFromFirebase() {
+  try {
+    const db = await waitForDB();
+    if (!db) { console.warn('Firebase not ready for job sites'); return; }
+    const snap = await window._fsGetDoc(window._fsDoc(db, 'appdata', 'jobsites'));
+    if (snap.exists() && snap.data().list) {
+      jsLocations = snap.data().list;
+      console.log('Job sites loaded from Firebase:', jsLocations.length);
+      jsRender();
+    } else {
+      console.log('No job sites in Firebase - seeding defaults');
+      await jsPersistFirebase();
+    }
+  } catch(e) { console.error('jsLoadFromFirebase:', e); }
+}
+async function jsPersistFirebase() {
+  try {
+    const db = await waitForDB();
+    if (!db) { console.warn('Firebase not ready - cannot save job sites'); return; }
+    await window._fsSetDoc(window._fsDoc(db, 'appdata', 'jobsites'), { list: jsLocations, updatedAt: Date.now() });
+    console.log('Job sites saved to Firebase');
+  } catch(e) { console.error('jsPersistFirebase:', e); }
+}
+
+function jsNextNum() { return jsLocations.length ? Math.max(...jsLocations.map(l => l.num)) + 1 : 1; }
+function jsIsPhone(s) { return /^\d{3}[-.\s]\d{3}[-.\s]\d{4}$/.test(s.trim()) || /^\d{10}$/.test(s.replace(/\D/g,'')); }
+function jsIsShortAddr(s) { return s && s.trim().split(',').length < 2 && !s.match(/\d{5}/); }
+
+function jsHL(text, term) {
+  if (!term) return jsEsc(text);
+  const e = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return jsEsc(text).replace(new RegExp(`(${e})`, 'gi'), '<mark>$1</mark>');
+}
+function jsEsc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function gMap(a) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`; }
+function aMap(a) { return `https://maps.apple.com/?q=${encodeURIComponent(a)}`; }
+
+function jsRender() {
+  const term = document.getElementById('jsSearch').value;
+  const q = term.trim().toLowerCase();
+  const filtered = q
+    ? jsLocations.filter(l => l.name.toLowerCase().includes(q) || l.address.toLowerCase().includes(q) || l.notes.toLowerCase().includes(q))
+    : jsLocations;
+
+  document.getElementById('jsCountVis').textContent = filtered.length;
+  document.getElementById('jsCountTotal').textContent = jsLocations.length;
+
+  if (!filtered.length) {
+    document.getElementById('jsGrid').innerHTML = `<div class="js-no-results"><div class="icon">🔍</div><h3>No results found</h3><p>Try a different search term.</p></div>`;
+    return;
+  }
+
+  document.getElementById('jsGrid').innerHTML = filtered.map(l => {
+    const name = jsHL(l.name, term);
+    const addr = jsHL(l.address, term);
+    const tags = l.notes ? `<div class="js-card-footer"><span class="js-tag">${jsEsc(l.notes)}</span></div>` : '';
+    return `<div class="js-card" onclick="jsOpenDetail(${l.num})">
+      <div class="js-card-top">
+        <div class="js-card-num">Site #${l.num}</div>
+        <div class="js-card-arrow">›</div>
+      </div>
+      <div class="js-card-name">${name}</div>
+      <div class="js-card-addr">${addr}</div>
+      ${tags}
+    </div>`;
+  }).join('');
+}
+
+// ── Detail Page ──────────────────────────────────────────────────────────────
+function jsOpenDetail(num) {
+  const l = jsLocations.find(x => x.num === num);
+  if (!l) return;
+  jsDetailNum = num;
+
+  // Switch to detail page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  document.getElementById('detailHeaderTitle').textContent = l.name;
+
+  renderDetailBody(l);
+}
+
+function renderDetailBody(l) {
+  const isPhone = jsIsPhone(l.address);
+  const hasAddr = l.address && !isPhone && l.address.trim() !== '';
+  const isVague = hasAddr && jsIsShortAddr(l.address);
+
+  // Map section
+  let mapHtml = '';
+  if (hasAddr && !isVague) {
+    const src = `https://maps.google.com/maps?q=${encodeURIComponent(l.address)}&output=embed&z=15`;
+    mapHtml = `<div class="detail-map-wrap">
+      <iframe src="${src}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>`;
+  } else if (isVague) {
+    mapHtml = `<div class="detail-map-wrap">
+      <div class="map-no-address"><div class="map-icon">📍</div><span>Address too vague for map preview</span></div>
+    </div>`;
+  } else if (isPhone) {
+    mapHtml = `<div class="detail-map-wrap">
+      <div class="map-no-address"><div class="map-icon">📞</div><span>Phone number — no map available</span></div>
+    </div>`;
+  } else {
+    mapHtml = `<div class="detail-map-wrap">
+      <div class="map-no-address"><div class="map-icon">📍</div><span>No address on record</span></div>
+    </div>`;
+  }
+
+  // Address / phone row
+  let addrValue = '';
+  if (isPhone) {
+    addrValue = `<a href="tel:${l.address.replace(/\D/g,'')}">${jsEsc(l.address)}</a>`;
+  } else if (hasAddr) {
+    addrValue = jsEsc(l.address);
+  } else {
+    addrValue = '<span style="color:var(--muted)">Not on record</span>';
+  }
+
+  // Map buttons
+  let mapBtns = '';
+  if (hasAddr && !isVague) {
+    mapBtns = `<div class="detail-map-btns">
+      <a class="detail-map-btn primary" href="${gMap(l.address)}" target="_blank">&#127760; Google Maps</a>
+      <a class="detail-map-btn" href="${aMap(l.address)}" target="_blank">&#128205; Apple Maps</a>
+    </div>`;
+  }
+
+  document.getElementById('detailBody').innerHTML = `
+    ${mapHtml}
+    <div class="detail-info-card">
+      <div class="detail-info-row">
+        <div class="detail-info-label">Site #</div>
+        <div class="detail-info-value">${l.num}</div>
+      </div>
+      <div class="detail-info-row">
+        <div class="detail-info-label">Name</div>
+        <div class="detail-info-value">${jsEsc(l.name)}</div>
+      </div>
+      <div class="detail-info-row">
+        <div class="detail-info-label">${isPhone ? 'Phone' : 'Address'}</div>
+        <div class="detail-info-value">${addrValue}</div>
+      </div>
+      <div class="detail-info-row">
+        <div class="detail-info-label">GC / Notes</div>
+        <div class="detail-info-value">${l.notes ? jsEsc(l.notes) : '<span style="color:var(--muted)">—</span>'}</div>
+      </div>
+    </div>
+    ${mapBtns}
+  `;
+}
+
+function goBackToSites() {
+  jsDetailNum = null;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-sites').classList.add('active');
+  document.getElementById('tab-sites').classList.add('active');
+}
+
+function jsOpenEditDetail() {
+  if (jsDetailNum === null) return;
+  jsOpenEdit(jsDetailNum);
+}
+function jsOpenConfirmDetail() {
+  if (jsDetailNum === null) return;
+  jsOpenConfirm(jsDetailNum);
+}
+
+// ── Add / Edit Modal ─────────────────────────────────────────────────────────
+function jsOpenAdd() {
+  jsEditingNum = null;
+  document.getElementById('jsModalTitle').textContent = 'Add Location';
+  document.getElementById('jsF-name').value = '';
+  document.getElementById('jsF-address').value = '';
+  document.getElementById('jsF-notes').value = '';
+  document.getElementById('jsEditOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('jsF-name').focus(), 80);
+}
+
+function jsOpenEdit(num) {
+  const l = jsLocations.find(x => x.num === num);
+  if (!l) return;
+  jsEditingNum = num;
+  document.getElementById('jsModalTitle').textContent = 'Edit Location';
+  document.getElementById('jsF-name').value = l.name;
+  document.getElementById('jsF-address').value = l.address;
+  document.getElementById('jsF-notes').value = l.notes;
+  document.getElementById('jsEditOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('jsF-name').focus(), 80);
+}
+
+function jsCloseModal() { document.getElementById('jsEditOverlay').classList.remove('open'); }
+
+function jsSave() {
+  const name    = document.getElementById('jsF-name').value.trim();
+  const address = document.getElementById('jsF-address').value.trim();
+  const notes   = document.getElementById('jsF-notes').value.trim();
+  if (!name) { document.getElementById('jsF-name').focus(); return; }
+  if (jsEditingNum === null) {
+    jsLocations.push({ num: jsNextNum(), name, address, notes });
+    showToast('Location added.');
+  } else {
+    const i = jsLocations.findIndex(l => l.num === jsEditingNum);
+    if (i !== -1) jsLocations[i] = { ...jsLocations[i], name, address, notes };
+    showToast('Location updated.');
+    // refresh detail if we're on it
+    if (jsDetailNum === jsEditingNum) {
+      const updated = jsLocations.find(x => x.num === jsDetailNum);
+      if (updated) {
+        document.getElementById('detailHeaderTitle').textContent = updated.name;
+        renderDetailBody(updated);
+      }
+    }
+  }
+  jsCloseModal();
+  jsRender();
+  jsPersistFirebase();
+}
+
+function jsOpenConfirm(num) {
+  const l = jsLocations.find(x => x.num === num);
+  if (!l) return;
+  jsDeleteNum = num;
+  document.getElementById('jsDeleteName').textContent = l.name;
+  document.getElementById('jsConfirmOverlay').classList.add('open');
+}
+function jsCloseConfirm() { document.getElementById('jsConfirmOverlay').classList.remove('open'); jsDeleteNum = null; }
+function jsConfirmDelete() {
+  const wasDetail = jsDeleteNum === jsDetailNum;
+  jsLocations = jsLocations.filter(l => l.num !== jsDeleteNum);
+  jsCloseConfirm();
+  jsRender();
+  jsPersistFirebase();
+  showToast('Location deleted.');
+  if (wasDetail) goBackToSites();
+}
+
+function jsExport() {
+  const blob = new Blob([JSON.stringify(jsLocations, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'YSD_locations.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported YSD_locations.json');
+}
+
+function jsClear() {
+  document.getElementById('jsSearch').value = '';
+  jsRender();
+  document.getElementById('jsSearch').focus();
+}
+
+document.getElementById('jsSearch').addEventListener('input', jsRender);
+document.getElementById('jsEditOverlay').addEventListener('click', function(e) { if (e.target === this) jsCloseModal(); });
+document.getElementById('jsConfirmOverlay').addEventListener('click', function(e) { if (e.target === this) jsCloseConfirm(); });
+
+// ════════════════════════════════════════════════════════════════════════════
+// CREW DIRECTORY
+// ════════════════════════════════════════════════════════════════════════════
+const CREW_DEFAULT=[{name:"Adalberto-David Serrano",workers:[["Adalberto Serrano","832-264-2990"],["Alba Duran","832-372-6534"],["Ambrosio Espericueta","832-744-5656"],["Anayelis Garrido","832-764-4800"],["Angel A. Alvarado","832-967-5535"],["Angel Medina","832-242-3475"],["David Olivares","832-923-0205"],["David Serrano","832-276-9713"],["Diana Garcia","832-276-4531"],["Eduardo Hernandez","346-497-3208"],["Enrique Rubio","346-464-5449"],["Ezequiel Balderas","832-286-2070"],["Fabian Balderas","713-922-0962"],["Guadalupe Penaloza","832-407-7920"],["Horacio Avelar","832-988-7052"],["Irma Cabrera","713-468-7101"],["Jennifer Mungia","832-660-1309"],["Jhoni Rubio","976-616-5409"],["Johan Ramirez","—"],["Jose Argueta","832-372-6534"],["Jose Sandor","845-517-9346"],["Juan Carlos Morales","908-838-2857"],["Kevin Rubio","832-530-2168"],["Luis Gilberto Mejia","713-480-9375"],["Miguel Fuentes","346-255-9681"],["Noe Serrano","443-829-7082"],["Orlando Ortiz","713-385-3286"]]},{name:"Antonio Rodriguez",workers:[["Antonio Castro","713-670-6377"],["Elba Vasquez","832-760-7678"],["Guadalupe Balderas","832-452-5058"],["Jacqueline Figueroa","281-705-9978"],["Joe Bryan Maldonado","346-324-3854"],["Jorge Perez","346-217-7420"],["Jose Luis Lopez","346-532-8708"],["Juan Leiva","832-441-8077"],["Ma Limas","346-212-8640"],["Mariana Morales","346-564-1393"],["Mariela Benitez","281-896-1072"],["Norvin Martinez","832-756-1241"],["Rogelio Lopez","364-546-8467"],["Saul Gutierrez","832-216-6126"]]},{name:"Bernardo Rodriguez",workers:[["Alexis Arellano","832-215-9011"],["Antonio Culum","830-637-3400"],["Armando Bravo","832-880-1450"],["David Peralta","713-530-2804"],["Diego Cuc","832-259-2423"],["Edmundo Macedo","832-347-1653"],["Elvin Mendoza","346-505-6462"],["Ernesto Segovia","832-609-3972"],["Francisco Martinez","832-439-1303"],["Gabriel Quintanilla","346-418-3791"],["Gerson Chinchilla","346-304-5850"],["Hector Espinoza","346-243-4047"],["Ivan Rojo Ruiz","346-373-1791"],["Jose Dominguez","346-519-3538"],["Jose Rodriguez Junior","832-670-7686"],["Kenneth Rodriguez","281-903-0926"],["Kevin Nunez","832-264-0831"],["Leopoldo Mendoza","346-932-3695"],["Luis Ayala","832-671-7586"],["Manuel Miranda","832-941-7147"],["Omar Bedolla","832-215-9755"],["Oscar Charar","832-530-3630"],["Roberto Rivera","346-917-3381"],["Sergio Escobar","346-846-4404"],["Silvia Chinchilla","346-418-3713"],["Yahir Bedolla","832-215-9025"]]},{name:"Enrique Favela (Kike)",workers:[["Alexis Ruiz","818-941-52"],["Cornelio Salazar","346-552-5060"],["Fabio Martinez","346-51-0366"],["Flor Rodriguez","832-774-1931"],["Francisco Hernandez","832-233-5030"],["Humberto Nunez","346-675-4058"],["Jose Favela","346-393-1304"],["Ricardo Mendoza","—"],["Roberto Favela","832-710-1627"]]},{name:"Fredy Davila",workers:[["Alan Yair Cantu","346-717-0866"],["Fredy Davila","516-554-2122"],["Jesus Gerardo Torres","979-575-0430"],["Juan Francisco Obregon","488-114-3624"],["Juan Gomez Perez","936-380-3282"],["Luis Gabriel Perez","832-881-1996"],["Manuel Hernandez","936-405-8304"],["Melvin Maurcio","832-305-2981"],["Telma Lizbeth Perez","978-654-2283"],["Victor Hugo Torres","713-240-1620"],["Wilman Mauricio","832-305-2981"]]},{name:"Gonzalo Fuentes",workers:[["Alejandro Sanchez","832-771-4521"],["Brayan Aleman","713-205-0079"],["Carlos Manuel","832-935-2397"],["Fortino Fuentes","713-614-6736"],["Gabriel Fernandez","832-910-7641"],["Gabino Guarneros","832-716-1410"],["German Valdovinos","713-517-7593"],["Hugo Sanchez","832-633-5352"],["Jacinto Fuentes","832-687-6645"],["Jazmin Edith","346-698-2930"],["Marco Antonio","832-361-5020"],["Mauricio Serrano","346-632-3697"],["Olegario Cardenas","281-830-7275"],["Pablo Gutierrez","346-632-3699"],["Rodolfo Fuentes","346-366-9143"],["Simon Cardenas","832-897-3340"]]},{name:"Guillermo Vera (Memo)",workers:[["Angel Aguirre","+52413-115-4296"],["Diana Mandujano","832-849-9690"],["Felipe Tamayo","832-935-4989"],["Gavino Perez","713-340-7998"],["Gerardo Tamayo","832-952-2364"],["Gumaro Aguirre","713-340-7998"],["Julian Aguirre","+52413-115-4296"],["Luis Aguirre","832-845-0096"],["Orlando Torres","832-385-1354"],["Pedro Martinez","832-361-8307"],["Ruben Mendoza","+52413-129-0441"]]},{name:"Jesus Salazar",workers:[["Alba Ruiz","346-825-2462"],["Gabriel Crew","(resting)"],["Guillermo Acevedo","832-883-0876"],["Guillermo Acevedo Jr.","832-790-4234"],["Jesus Salazar","832-372-0490"],["Jorge Acevedo","832-764-4854"],["Julian Galicia","832-527-5233"],["Leticia Rosington","346-420-2557"],["Miguel Rivas","832-288-1534"],["Ricardo Garcia","949-891-4193"],["Rivaldo Salazar","832-901-5343"],["Victor Molina","346-449-1215"],["Yonathan Molina","346-276-8887"]]},{name:"Jose Guillen",workers:[["Arian Figueroa","832-482-4974"],["Bayron Inestroza","832-342-5390"],["Carlos Inestroza","832-574-8191"],["Daniel Gonzales","713-213-6395"],["Eduardo Espinoza","832-951-0816"],["Francisco Guillen","832-561-9451"],["Jensy Bardales","346-410-1269"],["Jose Reza","832-605-7620"],["Juan Ponce","281-492-4572"],["Karen Orantes","832-525-0277"],["Mirian Almendrades","317-766-6949"],["Pamela Chavez","346-309-6265"],["Victor Pineda","562-884-8456"]]},{name:"Juan Corona",workers:[["Agustin Cabrera","346-234-4385"],["Alberto Corona","832-335-2220"],["Alberto Vega","832-988-2836"],["Anthony Tamayo","832-641-3947"],["Edwin Corona","832-355-2220"],["Juan Carlos Corona","346-275-8372"],["Lorena Quirino","832-925-1687"],["Luis Manuel Gonzales","936-391-7234"],["Nayely Resendiz","346-804-9962"]]},{name:"Leonardo Flores (Leo)",workers:[["Adriana Medina","346-814-9489"],["Alfredo Delgado","346-261-8424"],["Armando Rivas","832-966-0938"],["Israel Molina","832-497-7510"],["Javier Flores","870-279-6402"],["Jose Nambo","281-662-2707"],["Leonardo Flores","281-960-8192"],["Ruben Salazar","832-445-4406"],["Salvador Sanchez","346-544-2759"]]},{name:"Marcos Sanchez",workers:[["Adrian Uribe","832-373-3521"],["Alexander Jimenez","703-819-3987"],["Alexi Ponce","832-944-1196"],["Alison Cruz","346-243-4708"],["Andres Avilez","346-422-7372"],["Armando Ramirez","713-632-3987"],["Barbara Ventura","346-461-6275"],["Deidra Lopez","713-344-7502"],["Enrique Ventura","832-792-6580"],["Erik Ruiz","346-693-3681"],["Fernando Ramirez","832-389-4932"],["Gabriel Reyes","832-269-7098"],["Griselda Mendoza","832-525-4472"],["Jaime Ortega","—"],["Javier Salgado","832-689-0687"],["Jesus Cortez","281-451-0228"],["Jose L. Rodriguez","346-306-5449"],["Jose Lara","832-867-3332"],["Jose Leon","346-673-4805"],["Jose Reyes","832-398-9106"],["Karen Mejia","—"],["Ladiseo Ortega","713-557-7498"],["Liliana Guillen","832-620-0210"],["Lucia Ventura","346-461-2645"],["Luis Oviedo","832-608-0011"],["Marcos Sanchez","832-272-2989"],["Maria Mendoza","832-322-5500"],["Miriam Sanchez","281-512-2064"],["Neptali Hernandez","832-910-6665"],["Sarai Chavez","832-719-7618"],["Tito De Leon","209-922-4095"],["Vianney Cortez","832-362-4427"]]},{name:"Mario Salazar",workers:[["Eliceo Flores","346-465-2819"],["Fernando Salazar","832-301-2635"],["Genaro Aguilar","832-520-1431"],["Guadalupe Salazar","346-833-4395"],["Gustavo Murillo","713-367-9726"],["Jaime Garcia","281-608-3298"],["Jesus Mejia","346-715-7187"],["Jorge Acevedo","832-764-4854"],["Luis Rodriguez","832-661-7549"],["Mario Salazar","832-845-2920"]]},{name:"Miguel Garibay",workers:[["Alberlay Concepcion","346-769-0675"],["Concepcion Manzanares","516-850-9524"],["Deyci Rayo","832-949-1423"],["Erick Bernal","832-910-5987"],["Felipe Aguirre","443-336-3781"],["Jose Espinal","832-893-8702"],["Juan Villalobos","713-714-2769"],["Pastor Garibay","346-529-1241"]]},{name:"Nelson Orellana",workers:[["Arturo Rodriguez","713-304-0679"],["Carlos Fernando Garcia","346-764-4896"],["Cesar Rivera","832-869-7130"],["Cinthia Palma","346-757-1776"],["Clemente Ramirez","346-277-1199"],["Daniel Gutierrez","956-996-7107"],["Diego Gutierrez","913-995-2057"],["Edgar Mauricio Hernandez","346-978-1929"],["Edgar Orellana","713-875-6153"],["Elger Melgar","346-600-8381"],["Elmer Vasquez","713-875-4145"],["Emanuel Lazaro","346-757-5770"],["Feliz Roberto Paz","346-239-0063"],["Fidencio Carrillo","832-251-8895"],["Francis Palma","346-757-7396"],["Gaby Martinez","346-801-8947"],["Guessler Sanchez","281-908-3956"],["Guillermo Maldonado","346-432-1237"],["Hugo Umanzor","301-809-7002"],["Jhosselyn Gonzalez","240-927-9252"],["Jorge Acevedo","832-764-4854"],["Josue Velasquez","832-525-0780"],["Juan Antonio Guereca","832-680-7035"],["Juan Carlos Paz","832-612-6729"],["Luis Enrique Valenciano","346-267-8366"],["Luis Turuy","713-283-4509"],["Manolo Granados","936-314-0568"],["Mariano Arias","832-316-3875"],["Milton Serrano","713-373-9674"],["Nelson Perdomo","346-350-2369"],["Omar De La Rosa","832-897-3743"],["Roberto Olmos","832-239-0063"]]},{name:"Noe Diaz",workers:[["Adriana Salazar","832-367-4673"],["Carlos Colocho","832-596-7449"],["Darwin Martinez","832-487-6470"],["Dionicio Rivera","214-516-8907"],["Giovanni Medina","346-842-1450"],["Herman Escobar","832-884-3928"],["Mario Turcios","346-410-1073"],["Miguel Lopez","832-877-6068"],["Misael Hernandez","281-978-0916"],["Rosa Alfaro","737-326-2472"]]},{name:"Ruben Rodriguez",workers:[["Alvin Aguirre","281-914-1957"],["Andy Ochoa","832-708-5140"],["Andy Valle","832-869-9774"],["Carlos Lazo","346-779-9879"],["Daniel Arzate","832-715-9183"],["Daniel Gomez","832-904-4466"],["Diana Alfaro","832-730-9936"],["Ernesto Aguilar","832-236-8362"],["Hector Ortega","713-257-3824"],["Jairo B","346-796-8295"],["Javier Cardenas","979-429-5171"],["Jesus Cortez","281-837-9427"],["Jhonatan Corea","832-860-7027"],["Marco Soto","214-874-8339"],["Maria Avianeda","832-269-3104"],["Noe Ramirez","346-321-7993"],["Ruben Rodriguez","832-858-4901"],["Ruben Rodriguez Jr.","346-280-9233"],["Ruth Maldonado","267-770-7199"],["Sergio Ochoa","832-286-6839"]]},{name:"Virgilio Espericueta",workers:[["Alba Duran","832-372-6534"],["Ambrosio Espericueta","832-744-5656"],["Anayelis Garrido","832-764-4800"],["Angel A. Alvarado","832-967-5535"],["Eduardo Hernandez","346-497-3208"],["Felipe Barajas","832-452-4726"],["Hedilberto Espericueta","281-760-9976"],["Israel Garcia","832-620-6355"],["Jiovanni Martinez","713-960-2064"],["Jose Argueta","832-372-6534"],["Jose L. Luna","832-869-1084"],["Jose Magallon","281-960-1726"],["Juan Arroyo","832-939-1431"],["Juan Espericueta","713-298-0622"],["Luis Martinez","832-991-0502"],["Luz del Alba Martinez","832-989-4475"],["Moncerrath Hernandez","832-250-2863"],["Nestor Rivas","832-816-3419"],["Noe Serrano","443-829-7082"],["Oziel Armendariz","832-935-1242"],["Willmer J. Diaz","346-917-3878"]]}];
+
+let crews = [];
+const collapsed = {};
+let mMode = null, mCi = null, mWi = null;
+let editModeActive = false;
+let wpCi = null, wpWi = null; // for worker popout
+
+async function waitForDB(maxWait = 5000) {
+  const start = Date.now();
+  while (!window._ysdDB && Date.now() - start < maxWait) {
+    await new Promise(r => setTimeout(r, 100));
+  }
+  return window._ysdDB;
+}
+
+async function crewLoad() {
+  try {
+    const db = await waitForDB();
+    if (!db) { console.warn('Firebase not ready - using defaults'); crews = JSON.parse(JSON.stringify(CREW_DEFAULT)); return; }
+    const snap = await window._fsGetDoc(window._fsDoc(db, 'appdata', 'crews'));
+    if (snap.exists() && snap.data().list) {
+      crews = crewFromFirebase(snap.data().list);
+      console.log('Crew loaded from Firebase:', crews.length, 'crews');
+    } else {
+      console.log('No crew data in Firebase - seeding defaults');
+      crews = JSON.parse(JSON.stringify(CREW_DEFAULT));
+      await crewSave();
+    }
+  } catch(e) {
+    console.error('crewLoad error:', e);
+    crews = JSON.parse(JSON.stringify(CREW_DEFAULT));
+  }
+}
+
+function crewToFirebase(crewArr) {
+  // Convert nested arrays to objects (Firestore doesn't support nested arrays)
+  return crewArr.map(c => ({
+    name: c.name,
+    workers: (c.workers || []).map(w => Array.isArray(w) ? { name: w[0], phone: w[1] } : w)
+  }));
+}
+
+function crewFromFirebase(crewArr) {
+  // Convert objects back to arrays for the app
+  return crewArr.map(c => ({
+    name: c.name,
+    workers: (c.workers || []).map(w => Array.isArray(w) ? w : [w.name, w.phone])
+  }));
+}
+
+async function crewSave() {
+  try {
+    const db = await waitForDB();
+    if (!db) { console.warn('Firebase not ready - cannot save crew'); return; }
+    await window._fsSetDoc(window._fsDoc(db, 'appdata', 'crews'), { list: crewToFirebase(crews), updatedAt: Date.now() });
+    console.log('Crew saved to Firebase successfully');
+  } catch(e) {
+    console.error('crewSave error:', e);
+  }
+}
+
+function crewEsc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function crewHi(t, q) {
+  if (!q) return crewEsc(t);
+  const i = t.toLowerCase().indexOf(q.toLowerCase());
+  if (i === -1) return crewEsc(t);
+  return crewEsc(t.slice(0,i)) + '<mark>' + crewEsc(t.slice(i, i+q.length)) + '</mark>' + crewEsc(t.slice(i+q.length));
+}
+
+function toggleEditMode() {
+  editModeActive = !editModeActive;
+  const btn = document.getElementById('btnEditMode');
+  const banner = document.getElementById('editModeBanner');
+  btn.classList.toggle('active', editModeActive);
+  btn.textContent = editModeActive ? '✓ Done' : '✎ Edit';
+  banner.classList.toggle('visible', editModeActive);
+  crewRender();
+}
+
+function crewRender() {
+  const q = document.getElementById('crewSearch').value.trim();
+  const ql = q.toLowerCase();
+  const total = crews.reduce((s,c) => s + c.workers.length, 0);
+  let html = '', vc = 0, vw = 0;
+  const em = editModeActive && !ql;
+
+  crews.forEach((crew, ci) => {
+    const cm = ql && crew.name.toLowerCase().includes(ql);
+    const mw = ql ? crew.workers.filter(w => w[0].toLowerCase().includes(ql) || w[1].toLowerCase().includes(ql)) : [];
+    if (ql && !cm && mw.length === 0) return;
+    vc++;
+    const sw = (cm || !ql) ? crew.workers : mw;
+    vw += mw.length;
+    const ic = collapsed[ci] && !ql;
+
+    html += `<div class="crew-block${cm?' highlighted':''}${ic?' collapsed':''}${em?' edit-mode-active':''}">
+      <div class="crew-header${cm?' hl':''}" onclick="crewTog(${ci})">
+        <span class="c-name">${crewHi(crew.name,q)}</span>
+        <div class="crew-right">
+          <span class="crew-count">${!ql ? crew.workers.length+' workers' : cm ? crew.workers.length+' workers' : mw.length+' match'+(mw.length!==1?'es':'')}</span>
+          ${em ? `<button class="icon-btn edit" onclick="event.stopPropagation();crewOpenCrewModal(${ci})" title="Edit crew">&#9998;</button>
+          <button class="icon-btn del" onclick="event.stopPropagation();crewDeleteCrew(${ci})" title="Delete crew">&#10005;</button>` : ''}
+          <span class="toggle-btn">&#9660;</span>
+        </div>
+      </div>`;
+
+    if (!ic || ql) {
+      html += '<table class="workers-table">';
+      sw.forEach((w, wi) => {
+        const realWi = (!ql || cm) ? wi : crew.workers.indexOf(w);
+        const isMatch = !cm && ql && (w[0].toLowerCase().includes(ql) || w[1].toLowerCase().includes(ql));
+        const phone = w[1] && w[1] !== '—' ? `<a href="tel:${w[1].replace(/\D/g,'')}" onclick="event.stopPropagation()">${crewHi(w[1],q)}</a>` : (w[1] || '—');
+        html += `<tr class="${isMatch?'match':''}">
+          <td><button class="worker-name-btn" onclick="openWorkerPopout(${ci},${realWi})">${crewHi(w[0],q)}</button></td>
+          <td class="phone">${phone}</td>
+          <td class="acts">
+            <div class="row-edit-acts">
+              <button class="icon-btn edit" onclick="crewOpenWorkerModal(${ci},${realWi})" title="Edit">&#9998;</button>
+              <button class="icon-btn del" onclick="crewDeleteWorker(${ci},${realWi})" title="Remove">&#10005;</button>
+            </div>
+          </td>
+        </tr>`;
+      });
+      if (!ql) {
+        html += `<tr class="add-row"><td colspan="3"><button class="add-btn" onclick="crewOpenWorkerModal(${ci})">+ Add worker to ${crewEsc(crew.name)}</button></td></tr>`;
+      }
+      html += '</table>';
+    }
+    html += '</div>';
+  });
+
+  const sb = document.getElementById('crewStatsBar');
+  if (!html) {
+    document.getElementById('crewMain').innerHTML = `<div class="crew-no-results">No results for "${crewEsc(q)}"</div>`;
+    sb.innerHTML = '<span>No results</span>';
+  } else {
+    document.getElementById('crewMain').innerHTML = html;
+    if (!ql) sb.innerHTML = `<span><b>${crews.length}</b> crews &nbsp;&middot;&nbsp; <b>${total}</b> workers total</span>`;
+    else {
+      const cmc = crews.filter(c => c.name.toLowerCase().includes(ql)).length;
+      sb.innerHTML = cmc
+        ? `<span><b>${vc}</b> crew${vc!==1?'s':''} matched</span>`
+        : `<span><b>${vw}</b> worker${vw!==1?'s':''} in <b>${vc}</b> crew${vc!==1?'s':''}</span>`;
+    }
+  }
+}
+
+function crewTog(ci) { if (document.getElementById('crewSearch').value.trim()) return; collapsed[ci] = !collapsed[ci]; crewRender(); }
+
+// ── Worker Popout ────────────────────────────────────────────────────────────
+function openWorkerPopout(ci, wi) {
+  wpCi = ci; wpWi = wi;
+  const w = crews[ci].workers[wi];
+  const initials = w[0].split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('wpAvatar').textContent = initials;
+  document.getElementById('wpName').textContent = w[0];
+  document.getElementById('wpCrew').textContent = crews[ci].name;
+  document.getElementById('wpCrewFull').textContent = crews[ci].name;
+
+  const phone = w[1] && w[1] !== '—'
+    ? `<a href="tel:${w[1].replace(/\D/g,'')}">${crewEsc(w[1])}</a>`
+    : '—';
+  document.getElementById('wpPhone').innerHTML = phone;
+
+  document.getElementById('workerPopout').classList.add('open');
+}
+
+function closeWorkerPopout() {
+  document.getElementById('workerPopout').classList.remove('open');
+  wpCi = null; wpWi = null;
+}
+
+function workerPopoutBgClick(e) { if (e.target === document.getElementById('workerPopout')) closeWorkerPopout(); }
+
+function workerPopoutEdit() {
+  closeWorkerPopout();
+  crewOpenWorkerModal(wpCi !== null ? wpCi : mCi, wpWi !== null ? wpWi : mWi);
+  // store before closing
+  const ci = wpCi, wi = wpWi;
+  closeWorkerPopout();
+  crewOpenWorkerModal(ci, wi);
+}
+
+function workerPopoutDelete() {
+  const ci = wpCi, wi = wpWi;
+  closeWorkerPopout();
+  crewDeleteWorker(ci, wi);
+}
+
+// fix: simpler edit handler from popout
+document.getElementById('workerPopout').querySelector('.btn-wp-edit').addEventListener('click', function() {
+  const ci = wpCi, wi = wpWi;
+  closeWorkerPopout();
+  setTimeout(() => crewOpenWorkerModal(ci, wi), 100);
+});
+
+document.getElementById('workerPopout').querySelector('.btn-wp-del').addEventListener('click', function() {
+  const ci = wpCi, wi = wpWi;
+  if (!confirm('Remove ' + crews[ci].workers[wi][0] + '?')) return;
+  closeWorkerPopout();
+  crews[ci].workers.splice(wi, 1);
+  crewSave(); crewRender();
+  showToast('Worker removed.');
+});
+
+// ── Crew / Worker Modals ─────────────────────────────────────────────────────
+function crewOpenCrewModal(ci) {
+  mMode = ci !== undefined ? 'edit-crew' : 'add-crew'; mCi = ci !== undefined ? ci : null;
+  document.getElementById('crewModalTitle').textContent = ci !== undefined ? 'Edit Crew Name' : 'Add New Crew';
+  document.getElementById('crewLblName').textContent = 'Subcontractor Name';
+  document.getElementById('crewLblPhone').style.display = 'none';
+  document.getElementById('crewMPhone').style.display = 'none';
+  document.getElementById('crewMName').value = ci !== undefined ? crews[ci].name : '';
+  document.getElementById('crewMPhone').value = '';
+  document.getElementById('crewOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('crewMName').focus(), 120);
+}
+
+function crewOpenWorkerModal(ci, wi) {
+  mMode = wi !== undefined ? 'edit-worker' : 'add-worker'; mCi = ci; mWi = wi !== undefined ? wi : null;
+  document.getElementById('crewModalTitle').textContent = wi !== undefined ? 'Edit Worker' : 'Add Worker';
+  document.getElementById('crewLblName').textContent = 'Worker Name';
+  document.getElementById('crewLblPhone').style.display = 'block';
+  document.getElementById('crewMPhone').style.display = 'block';
+  document.getElementById('crewMName').value = wi !== undefined ? crews[ci].workers[wi][0] : '';
+  document.getElementById('crewMPhone').value = wi !== undefined ? crews[ci].workers[wi][1] : '';
+  document.getElementById('crewOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('crewMName').focus(), 120);
+}
+
+function crewCloseModal() { document.getElementById('crewOverlay').classList.add('hidden'); mMode = null; }
+function crewOverlayClick(e) { if (e.target === document.getElementById('crewOverlay')) crewCloseModal(); }
+
+function crewSaveModal() {
+  const name  = document.getElementById('crewMName').value.trim();
+  const phone = document.getElementById('crewMPhone').value.trim();
+  if (!name) { document.getElementById('crewMName').focus(); return; }
+  if (mMode === 'add-crew')    { crews.push({name, workers:[]}); crews.sort((a,b) => a.name.localeCompare(b.name)); }
+  else if (mMode === 'edit-crew')   { crews[mCi].name = name; crews.sort((a,b) => a.name.localeCompare(b.name)); }
+  else if (mMode === 'add-worker')  { crews[mCi].workers.push([name, phone||'—']); crews[mCi].workers.sort((a,b) => a[0].localeCompare(b[0])); }
+  else if (mMode === 'edit-worker') { crews[mCi].workers[mWi] = [name, phone||'—']; crews[mCi].workers.sort((a,b) => a[0].localeCompare(b[0])); }
+  crewSave(); crewCloseModal(); crewRender();
+  showToast(mMode && mMode.includes('crew') ? 'Crew saved.' : 'Worker saved.');
+}
+
+function crewDeleteCrew(ci) {
+  if (!confirm('Delete "' + crews[ci].name + '" and all their workers?')) return;
+  crews.splice(ci, 1); crewSave(); crewRender();
+  showToast('Crew deleted.');
+}
+
+function crewDeleteWorker(ci, wi) {
+  if (!confirm('Remove ' + crews[ci].workers[wi][0] + '?')) return;
+  crews[ci].workers.splice(wi, 1); crewSave(); crewRender();
+  showToast('Worker removed.');
+}
+
+document.getElementById('crewSearch').addEventListener('input', crewRender);
+
+// ── Keyboard shortcuts ────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    jsCloseModal(); jsCloseConfirm(); crewCloseModal(); closeWorkerPopout();
+    if (document.getElementById('page-detail').classList.contains('active')) goBackToSites();
+  }
+  if (e.key === 'Enter') {
+    if (document.getElementById('jsEditOverlay').classList.contains('open')) jsSave();
+    if (!document.getElementById('crewOverlay').classList.contains('hidden')) crewSaveModal();
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+jsRender();
+crewLoad().then(() => crewRender());
+crewRender();
+
+
+// ════════════════════════════════════════════════════════════════════
+// PROJECT MANAGERS
+// ════════════════════════════════════════════════════════════════════
+var pmActive = null;
+
+function pmEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── PM Jobs Firebase Sync ──
+var pmJobsCache = {};
+
+async function pmLoadJobsFromFirebase(pm) {
+  try {
+    const db = await waitForDB();
+    if (!db) { console.warn('Firebase not ready for PM jobs'); pmRenderJobs(pm); return; }
+    const snap = await window._fsGetDoc(window._fsDoc(db, 'appdata', 'pm_jobs_' + pm));
+    if (snap.exists() && snap.data().list) {
+      pmJobsCache[pm] = snap.data().list;
+      console.log('PM jobs loaded for', pm, ':', pmJobsCache[pm].length);
+    } else {
+      // Seed defaults
+      if (pm === 'isabel') {
+        pmJobsCache[pm] = [{id:1, name:'Sheldon Null Middle School Addition', address:'12117 Garrett Rd, Houston, TX 77044', notes:'Division One – #3843'}];
+      } else {
+        pmJobsCache[pm] = [];
+      }
+      await pmPersistJobs(pm);
+    }
+    pmRenderJobs(pm);
+  } catch(e) { console.error('pmLoadJobsFromFirebase:', e); }
+}
+
+async function pmPersistJobs(pm) {
+  try {
+    const db = await waitForDB();
+    if (db) {
+      await window._fsSetDoc(window._fsDoc(db, 'appdata', 'pm_jobs_' + pm), { list: pmJobsCache[pm] || [], updatedAt: Date.now() });
+      console.log('PM jobs saved for', pm);
+    }
+  } catch(e) { console.error('pmPersistJobs:', e); }
+}
+
+function pmLoadJobs(pm) {
+  return pmJobsCache[pm] || (pm === 'isabel' ? [{id:1, name:'Sheldon Null Middle School Addition', address:'12117 Garrett Rd, Houston, TX 77044', notes:'Division One – #3843'}] : []);
+}
+
+function pmSaveJobs(pm, jobs) {
+  pmJobsCache[pm] = jobs;
+  pmPersistJobs(pm);
+}
+
+function pmNextId(jobs) {
+  return jobs.length ? Math.max.apply(null, jobs.map(function(j){ return j.id; })) + 1 : 1;
+}
+
+function togglePMDropdown(e) {
+  e.stopPropagation();
+  var dd    = document.getElementById('pmDropdown');
+  var arrow = document.getElementById('pmArrow');
+  var isOpen = dd.classList.contains('open');
+  dd.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+  if (!isOpen) {
+    document.getElementById('tab-pm').classList.add('active');
+  } else if (!pmActive) {
+    document.getElementById('tab-pm').classList.remove('active');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  var wrap = document.getElementById('pmTabWrap');
+  if (!wrap.contains(e.target)) {
+    document.getElementById('pmDropdown').classList.remove('open');
+    document.getElementById('pmArrow').classList.remove('open');
+    if (!pmActive) document.getElementById('tab-pm').classList.remove('active');
+  }
+});
+
+function openPM(pm, e) {
+  if (e) e.stopPropagation();
+  pmActive = pm;
+  document.getElementById('pmDropdown').classList.remove('open');
+  document.getElementById('pmArrow').classList.remove('open');
+
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-pm').classList.add('active');
+  document.getElementById('tab-pm').classList.add('active');
+
+  var name = pm.charAt(0).toUpperCase() + pm.slice(1);
+  document.getElementById('pmViewTitle').textContent = name;
+
+  if (pm === 'isabel') {
+    document.getElementById('pmViewSubtitle').textContent = 'Job Sites & Emergency Contacts \u00b7 Tap to view or edit';
+    shDB = null; // reset so shLoadDB re-fetches from Firebase
+    shLoadDB().then(function() { pmRenderEmergency(); });
+  } else {
+    document.getElementById('pmViewSubtitle').textContent = 'Job Sites \u00b7 Tap + Add Job Site to assign';
+    document.getElementById('pmEmergencySection').innerHTML = '';
+  }
+
+  // Load PM jobs from Firebase (will call pmRenderJobs when done)
+  pmLoadJobsFromFirebase(pm);
+}
+
+function closePMView() {
+  pmActive = null;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-sites').classList.add('active');
+  document.getElementById('tab-sites').classList.add('active');
+}
+
+function pmRenderJobs(pm) {
+  var jobs = pmLoadJobs(pm);
+  var el   = document.getElementById('pmJobSitesSection');
+  var h    = '<div style="margin-top:20px;">';
+  h += '<div class="pm-job-section-label">Assigned Job Sites</div>';
+  if (!jobs.length) {
+    h += '<div class="pm-empty-msg">No job sites assigned yet. Tap + Add Job Site above.</div>';
+  } else {
+    for (var i = 0; i < jobs.length; i++) {
+      var j = jobs[i];
+      var mapBtn = '';
+      if (j.address) {
+        mapBtn = '<a class="pm-job-map-btn" href="https://www.google.com/maps/search/?api=1&query='
+               + encodeURIComponent(j.address) + '" target="_blank">\uD83D\uDDFA</a>';
+      }
+      h += '<div class="pm-job-card">'
+         + '<div style="flex:1;min-width:0;">'
+         + '<div class="pm-job-name">' + pmEsc(j.name) + '</div>';
+      if (j.address) h += '<div class="pm-job-meta">\uD83D\uDCCD ' + pmEsc(j.address) + '</div>';
+      if (j.notes)   h += '<div class="pm-job-meta">\uD83D\uDCCB ' + pmEsc(j.notes) + '</div>';
+      h += '</div>'
+         + '<div class="pm-job-actions">'
+         + mapBtn
+         + '<button class="pm-job-edit-btn" onclick="pmOpenEditJob(\'' + pm + '\',' + j.id + ')">&#9998;</button>'
+         + '<button class="pm-job-del-btn" onclick="pmDeleteJob(\'' + pm + '\',' + j.id + ')">&#10005;</button>'
+         + '</div></div>';
+    }
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function pmDeleteJob(pm, id) {
+  if (!confirm('Remove this job site?')) return;
+  var jobs = pmLoadJobs(pm).filter(function(j){ return j.id !== id; });
+  pmSaveJobs(pm, jobs);
+  pmRenderJobs(pm);
+  showToast('Job site removed.');
+}
+
+function pmOpenAddJob() {
+  document.getElementById('pmJobModalTitle').textContent = 'Add Job Site';
+  document.getElementById('pmJobSaveBtn').textContent    = 'Add Site';
+  document.getElementById('pmJEditId').value = '';
+  document.getElementById('pmJName').value   = '';
+  document.getElementById('pmJAddr').value   = '';
+  document.getElementById('pmJNotes').value  = '';
+  document.getElementById('pmAddOverlay').classList.add('open');
+  setTimeout(function(){ document.getElementById('pmJName').focus(); }, 80);
+}
+
+function pmOpenEditJob(pm, id) {
+  var jobs = pmLoadJobs(pm);
+  var job  = null;
+  for (var i = 0; i < jobs.length; i++) {
+    if (jobs[i].id === id) { job = jobs[i]; break; }
+  }
+  if (!job) return;
+  document.getElementById('pmJobModalTitle').textContent = 'Edit Job Site';
+  document.getElementById('pmJobSaveBtn').textContent    = 'Save Changes';
+  document.getElementById('pmJEditId').value = String(id);
+  document.getElementById('pmJName').value   = job.name;
+  document.getElementById('pmJAddr').value   = job.address || '';
+  document.getElementById('pmJNotes').value  = job.notes   || '';
+  document.getElementById('pmAddOverlay').classList.add('open');
+  setTimeout(function(){ document.getElementById('pmJName').focus(); }, 80);
+}
+
+function pmCloseAddJob() { document.getElementById('pmAddOverlay').classList.remove('open'); }
+
+function pmSaveAddJob() {
+  var name   = document.getElementById('pmJName').value.trim();
+  var addr   = document.getElementById('pmJAddr').value.trim();
+  var notes  = document.getElementById('pmJNotes').value.trim();
+  var editId = document.getElementById('pmJEditId').value;
+  if (!name) { document.getElementById('pmJName').focus(); return; }
+  var jobs = pmLoadJobs(pmActive);
+  if (editId) {
+    var id = parseInt(editId, 10);
+    for (var i = 0; i < jobs.length; i++) {
+      if (jobs[i].id === id) {
+        jobs[i].name    = name;
+        jobs[i].address = addr;
+        jobs[i].notes   = notes;
+        break;
+      }
+    }
+    pmSaveJobs(pmActive, jobs);
+    pmCloseAddJob();
+    pmRenderJobs(pmActive);
+    showToast('Job site updated.');
+  } else {
+    jobs.push({ id: pmNextId(jobs), name: name, address: addr, notes: notes });
+    pmSaveJobs(pmActive, jobs);
+    pmCloseAddJob();
+    pmRenderJobs(pmActive);
+    showToast('Job site added.');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EMERGENCY CONTACTS (Isabel only)
+// ════════════════════════════════════════════════════════════════════
+var SH_DEFAULT = {
+  site: [
+    {id:1, icon:'👷', name:'Jorge Vasquez',  role:'Safety Officer / Competent Person', phone:'832-807-0449', phone2:'', email:'', address:'', notes:''},
+    {id:2, icon:'🦺', name:'Miguel Garibay', role:'Foreman On Site',                  phone:'832-660-6282', phone2:'', email:'', address:'', notes:''},
+    {id:3, icon:'📋', name:'Isabel Salazar', role:'Project Manager',                  phone:'832-983-4027', phone2:'', email:'', address:'', notes:''}
+  ],
+  emergency: [
+    {id:4, icon:'🚨', name:'Emergency Dispatch', role:'Police \u00b7 Fire \u00b7 EMS', phone:'911', phone2:'', email:'', address:'', notes:'', is911:true}
+  ],
+  medical: [
+    {id:5, icon:'🏥', name:'Deer Park Clinic', role:'OccuCare Health Center', phone:'', phone2:'', email:'', address:'321 W San Augustine St, Deer Park, TX 77536', notes:''}
+  ]
+};
+
+var shDB = null;
+var shNextId = 100;
+var shActiveId = null;
+var shActiveSec = null;
+
+async function shLoadDB() {
+  if (shDB) return; // already loaded - return immediately (sync-safe)
+  try {
+    const db = await waitForDB();
+    if (db) {
+      const snap = await window._fsGetDoc(window._fsDoc(db, 'appdata', 'sheldon_contacts'));
+      if (snap.exists() && snap.data().db) {
+        shDB = snap.data().db;
+        shNextId = snap.data().nextId || 100;
+        console.log('Sheldon contacts loaded from Firebase');
+        return;
+      }
+    }
+  } catch(e) { console.error('shLoadDB:', e); }
+  console.log('Seeding Sheldon contacts to Firebase');
+  shDB = JSON.parse(JSON.stringify(SH_DEFAULT));
+  shPersist(); // seed Firebase
+}
+
+async function shPersist() {
+  try {
+    const db = await waitForDB();
+    if (db) await window._fsSetDoc(window._fsDoc(db, 'appdata', 'sheldon_contacts'), { db: shDB, nextId: shNextId, updatedAt: Date.now() });
+    console.log('Sheldon contacts saved to Firebase');
+  } catch(e) { console.error('shPersist:', e); }
+}
+
+function shDig(p) { return p ? p.replace(/\D/g, '') : ''; }
+function shEsc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function pmRenderEmergency() {
+  if (!shDB) { setTimeout(pmRenderEmergency, 200); return; } // wait for async load
+  var secs = [
+    {key:'site',      label:'Site Personnel'},
+    {key:'emergency', label:'Emergency Services'},
+    {key:'medical',   label:'Nearest Occupational Health Clinic'}
+  ];
+  var h = '<div class="pm-ec-divider"><div class="pm-ec-divider-line"></div>'
+        + '<div class="pm-ec-divider-label">Emergency Contacts</div>'
+        + '<div class="pm-ec-divider-line"></div></div>';
+
+  for (var si = 0; si < secs.length; si++) {
+    var sec = secs[si];
+    h += '<div style="margin-bottom:16px;">'
+       + '<div class="sh-section-row">'
+       + '<div class="sh-section-label">' + sec.label + '</div>'
+       + '<button class="sh-section-add" onclick="shOpenAdd(\'' + sec.key + '\')">+ Add</button>'
+       + '</div>';
+    var contacts = shDB[sec.key];
+    for (var ci = 0; ci < contacts.length; ci++) {
+      var c  = contacts[ci];
+      var cc = c.is911 ? 'sh-card sh-card-911' : 'sh-card';
+      var ic = sec.key === 'medical' ? 'sh-card-icon medical' : 'sh-card-icon';
+      h += '<div class="' + cc + '" onclick="shOpenContact(' + c.id + ',\'' + sec.key + '\')">'
+         + '<div class="' + ic + '">' + c.icon + '</div>'
+         + '<div style="flex:1;min-width:0;">'
+         + '<div class="sh-card-role">' + shEsc(c.role) + '</div>'
+         + '<div class="sh-card-name">' + shEsc(c.name) + '</div>';
+      if (c.phone)   h += '<div class="sh-card-phone">' + shEsc(c.phone) + '</div>';
+      if (c.address) h += '<div class="sh-card-addr">' + shEsc(c.address) + '</div>';
+      h += '</div><div class="sh-chevron">\u203a</div></div>';
+    }
+    h += '</div>';
+  }
+  document.getElementById('pmEmergencySection').innerHTML = h;
+}
+
+function shOpenContact(id, sec) {
+  shLoadDB();
+  var c = null;
+  var contacts = shDB[sec];
+  for (var i = 0; i < contacts.length; i++) {
+    if (contacts[i].id === id) { c = contacts[i]; break; }
+  }
+  if (!c) return;
+  shActiveId = id;
+  shActiveSec = sec;
+  shShowPane('view');
+
+  document.getElementById('shMIcon').textContent = c.icon;
+  document.getElementById('shMRole').textContent = c.role;
+  document.getElementById('shMName').textContent = c.name;
+
+  // Map preview
+  var mapDiv = document.getElementById('shMapPreview');
+  if (c.address) {
+    var mapSrc  = 'https://maps.google.com/maps?q=' + encodeURIComponent(c.address) + '&output=embed&z=15';
+    var gUrl    = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
+    var aUrl    = 'https://maps.apple.com/?q=' + encodeURIComponent(c.address);
+    mapDiv.innerHTML = '<div class="sh-map-wrap"><iframe src="' + mapSrc + '" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>'
+      + '<div class="sh-map-btns">'
+      + '<a class="sh-map-open-btn" href="' + gUrl + '" target="_blank">\uD83C\uDF10 Google Maps</a>'
+      + '<a class="sh-map-open-btn" href="' + aUrl + '" target="_blank">\uD83C\uDF4E Apple Maps</a>'
+      + '</div>';
+  } else {
+    mapDiv.innerHTML = '';
+  }
+
+  // Info rows
+  var rows = '';
+  if (c.phone)   rows += shRow('\uD83D\uDCDE', 'Primary Phone',   c.phone === '911' ? '<a href="tel:911">9-1-1</a>' : '<a href="tel:' + shDig(c.phone) + '">' + shEsc(c.phone) + '</a>');
+  if (c.phone2)  rows += shRow('\uD83D\uDCF1', 'Secondary Phone', '<a href="tel:' + shDig(c.phone2) + '">' + shEsc(c.phone2) + '</a>');
+  if (c.email)   rows += shRow('\u2709\uFE0F',  'Email',           '<a href="mailto:' + shEsc(c.email) + '">' + shEsc(c.email) + '</a>');
+  if (c.address) rows += shRow('\uD83D\uDCCD', 'Address',         '<a href="https://maps.google.com/?q=' + encodeURIComponent(c.address) + '" target="_blank">' + shEsc(c.address) + '</a>');
+  if (c.notes)   rows += shRow('\uD83D\uDCDD', 'Notes',           shEsc(c.notes));
+  if (!rows)     rows  = '<div style="color:var(--muted);font-size:13px;font-style:italic;padding:16px 0;">No additional info yet \u2014 tap Edit to add details.</div>';
+  document.getElementById('shMInfoRows').innerHTML = rows;
+
+  // Action buttons
+  var acts = '';
+  if (c.phone === '911')  acts += '<a class="sh-btn-call" href="tel:911" style="font-size:1.05rem;font-weight:900;">\uD83D\uDEA8 Call 9-1-1</a>';
+  else if (c.phone)       acts += '<a class="sh-btn-call" href="tel:' + shDig(c.phone) + '">\uD83D\uDCDE Call ' + shEsc(c.phone) + '</a>';
+  else if (c.address)     acts += '<a class="sh-btn-call" href="https://maps.google.com/?q=' + encodeURIComponent(c.address) + '" target="_blank">\uD83D\uDDFA Open in Maps</a>';
+  acts += '<button class="sh-btn-edit" onclick="shOpenEdit()">\u270F Edit</button>';
+  if (!c.is911)           acts += '<button class="sh-btn-delete" onclick="document.getElementById(\'shDelConfirm\').classList.add(\'active\')">\uD83D\uDDD1</button>';
+  document.getElementById('shMActions').innerHTML = acts;
+  document.getElementById('shDelConfirm').classList.remove('active');
+
+  shOpenModal();
+}
+
+function shRow(icon, label, value) {
+  return '<div class="sh-info-row"><div class="sh-info-icon">' + icon + '</div>'
+       + '<div style="flex:1;min-width:0;"><div class="sh-info-label">' + label + '</div>'
+       + '<div class="sh-info-value">' + value + '</div></div></div>';
+}
+
+function shOpenEdit() {
+  shLoadDB();
+  var contacts = shDB[shActiveSec];
+  var c = null;
+  for (var i = 0; i < contacts.length; i++) {
+    if (contacts[i].id === shActiveId) { c = contacts[i]; break; }
+  }
+  if (!c) return;
+  document.getElementById('shEName').value    = c.name;
+  document.getElementById('shERole').value    = c.role;
+  document.getElementById('shEPhone').value   = c.phone;
+  document.getElementById('shEPhone2').value  = c.phone2  || '';
+  document.getElementById('shEEmail').value   = c.email   || '';
+  document.getElementById('shEAddress').value = c.address || '';
+  document.getElementById('shENotes').value   = c.notes   || '';
+  shShowPane('edit');
+}
+
+function shSaveEdit() {
+  shLoadDB();
+  var contacts = shDB[shActiveSec];
+  var c = null;
+  for (var i = 0; i < contacts.length; i++) {
+    if (contacts[i].id === shActiveId) { c = contacts[i]; break; }
+  }
+  if (!c) return;
+  var name = document.getElementById('shEName').value.trim();
+  var role = document.getElementById('shERole').value.trim();
+  if (!name || !role) { alert('Name and Role are required.'); return; }
+  c.name    = name;
+  c.role    = role;
+  c.phone   = document.getElementById('shEPhone').value.trim();
+  c.phone2  = document.getElementById('shEPhone2').value.trim();
+  c.email   = document.getElementById('shEEmail').value.trim();
+  c.address = document.getElementById('shEAddress').value.trim();
+  c.notes   = document.getElementById('shENotes').value.trim();
+  shPersist();
+  shCloseModal();
+  pmRenderEmergency();
+  showToast('Contact updated.');
+}
+
+function shOpenAdd(sec) {
+  document.getElementById('shAName').value    = '';
+  document.getElementById('shARole').value    = '';
+  document.getElementById('shAPhone').value   = '';
+  document.getElementById('shAPhone2').value  = '';
+  document.getElementById('shAEmail').value   = '';
+  document.getElementById('shAAddress').value = '';
+  document.getElementById('shANotes').value   = '';
+  document.getElementById('shASection').value = sec;
+  shActiveSec = sec;
+  shShowPane('add');
+  shOpenModal();
+}
+
+function shSaveAdd() {
+  shLoadDB();
+  var name  = document.getElementById('shAName').value.trim();
+  var role  = document.getElementById('shARole').value.trim();
+  var phone = document.getElementById('shAPhone').value.trim();
+  var sec   = document.getElementById('shASection').value;
+  if (!name || !role || !phone) { alert('Name, Role, and Phone are required.'); return; }
+  var icons = {site:'👤', emergency:'🚨', medical:'🏥'};
+  shDB[sec].push({
+    id: shNextId++,
+    icon: icons[sec] || '👤',
+    name: name, role: role, phone: phone,
+    phone2:  document.getElementById('shAPhone2').value.trim(),
+    email:   document.getElementById('shAEmail').value.trim(),
+    address: document.getElementById('shAAddress').value.trim(),
+    notes:   document.getElementById('shANotes').value.trim()
+  });
+  shPersist();
+  shCloseModal();
+  pmRenderEmergency();
+  showToast('Contact added.');
+}
+
+function shConfirmDelete() {
+  shLoadDB();
+  shDB[shActiveSec] = shDB[shActiveSec].filter(function(x){ return x.id !== shActiveId; });
+  shPersist();
+  shCloseModal();
+  pmRenderEmergency();
+  showToast('Contact removed.');
+}
+
+function shShowPane(name) {
+  document.getElementById('shPaneView').style.display = name === 'view' ? 'block' : 'none';
+  document.getElementById('shPaneEdit').style.display = name === 'edit' ? 'block' : 'none';
+  document.getElementById('shPaneAdd').style.display  = name === 'add'  ? 'block' : 'none';
+  var titles = {view:'Contact Details', edit:'Edit Contact', add:'Add New Contact'};
+  document.getElementById('shModalTitle').textContent = titles[name] || '';
+  document.getElementById('shDelConfirm').classList.remove('active');
+}
+
+function shOpenModal() {
+  var m = document.getElementById('shModal');
+  document.getElementById('shOverlay').classList.add('active');
+  m.classList.add('open');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ m.classList.add('visible'); }); });
+}
+
+function shCloseModal() {
+  var m = document.getElementById('shModal');
+  document.getElementById('shOverlay').classList.remove('active');
+  m.classList.remove('visible');
+  setTimeout(function(){ m.classList.remove('open'); shShowPane('view'); }, 300);
+}
+
+
+/* ── Weather panel ── */
+function toggleWeather() {
+  const overlay = document.getElementById('wxOverlay');
+  const wasOpen = overlay.classList.contains('open');
+  overlay.classList.toggle('open');
+  if (!wasOpen) fetchWeather();
+}
+function closeWeather() {
+  document.getElementById('wxOverlay').classList.remove('open');
+}
+function handleWxOverlayClick(e) {
+  if (e.target === document.getElementById('wxOverlay')) closeWeather();
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeWeather();
+});
+
+/* ── Weather helpers ── */
+const WX_ICONS = {
+  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',
+  45:'🌫️',48:'🌫️',
+  51:'🌦️',53:'🌦️',55:'🌧️',
+  61:'🌧️',63:'🌧️',65:'🌧️',
+  71:'🌨️',73:'🌨️',75:'❄️',
+  80:'🌦️',81:'🌦️',82:'🌧️',
+  95:'⛈️',96:'⛈️',99:'⛈️'
+};
+const WX_DESC = {
+  0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
+  45:'Foggy',48:'Depositing rime fog',
+  51:'Light drizzle',53:'Moderate drizzle',55:'Dense drizzle',
+  61:'Slight rain',63:'Moderate rain',65:'Heavy rain',
+  71:'Slight snow',73:'Moderate snow',75:'Heavy snow',
+  80:'Slight showers',81:'Moderate showers',82:'Violent showers',
+  95:'Thunderstorm',96:'Thunderstorm w/ hail',99:'Thunderstorm w/ heavy hail'
+};
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function wxIcon(code) { return WX_ICONS[code] || '🌡️'; }
+function wxDesc(code) { return WX_DESC[code] || 'Unknown'; }
+function fahr(c) { return Math.round(c * 9/5 + 32); }
+
+function windDir(deg) {
+  const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return dirs[Math.round(deg / 22.5) % 16];
+}
+
+function formatDateShort(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return DAYS[d.getDay()] + ' ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+}
+
+function heatIndex(tempF, rh) {
+  if (tempF < 80) return tempF;
+  const T = tempF, R = rh;
+  return Math.round(
+    -42.379 + 2.04901523*T + 10.14333127*R - 0.22475541*T*R
+    - 0.00683783*T*T - 0.05481717*R*R + 0.00122874*T*T*R
+    + 0.00085282*T*R*R - 0.00000199*T*T*R*R
+  );
+}
+
+function safetyCallouts(tempF, hi, windMph, precipProb, uvIndex) {
+  const tips = [];
+  if (hi >= 103) tips.push('Extreme heat — mandatory water & shade breaks every 20 min (OSHA). Consider work-rest cycle.');
+  else if (hi >= 91) tips.push('Heat index ' + hi + '°F — provide 1 cup of water every 20 min. Watch for heat exhaustion signs.');
+  else if (tempF >= 85) tips.push('Warm conditions — encourage regular hydration throughout the shift.');
+  if (windMph >= 30) tips.push('High winds (' + windMph + ' mph) — suspend crane/aerial lift ops until conditions improve.');
+  else if (windMph >= 20) tips.push('Wind advisory (' + windMph + ' mph) — use caution with aerial lifts and overhead work.');
+  if (precipProb >= 60) tips.push('High precipitation chance (' + precipProb + '%) — have shelter-in-place plan ready.');
+  else if (precipProb >= 30) tips.push('Rain possible (' + precipProb + '%) — monitor radar. Suspend ops if lightning within 10 mi.');
+  if (uvIndex >= 8) tips.push('Very high UV (' + uvIndex.toFixed(1) + ') — sunscreen required for exposed workers. Seek shade 10 AM–2 PM.');
+  else if (uvIndex >= 5) tips.push('Moderate-High UV (' + uvIndex.toFixed(1) + ') — apply SPF 15+ for extended outdoor work.');
+  if (tips.length === 0) tips.push('No significant weather hazards. Maintain standard site safety protocols.');
+  return tips;
+}
+
+async function fetchWeather() {
+  const body = document.getElementById('wxBody');
+  const footer = document.getElementById('wxFooter');
+  const btn = document.getElementById('wxRefreshBtn');
+
+  body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">⟳ LOADING WEATHER…</div>';
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.4'; }
+
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=29.7604&longitude=-95.3698'
+      + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,visibility,uv_index,precipitation_probability'
+      + '&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max'
+      + '&temperature_unit=celsius&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FChicago&forecast_days=6';
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+
+    const now = new Date();
+    const cur = d.current;
+    const tempF  = fahr(cur.temperature_2m);
+    const feelsF = fahr(cur.apparent_temperature);
+    const rh     = cur.relative_humidity_2m;
+    const windMph = Math.round(cur.wind_speed_10m);
+    const gustMph = Math.round(cur.wind_gusts_10m);
+    const wdir   = windDir(cur.wind_direction_10m);
+    const code   = cur.weather_code;
+    const uv     = cur.uv_index || 0;
+    const precip = cur.precipitation_probability || 0;
+    const pres   = (cur.surface_pressure * 0.02953).toFixed(2);
+    const visMi  = cur.visibility ? (cur.visibility / 1609).toFixed(0) : '—';
+    const hi     = heatIndex(tempF, rh);
+
+    /* Today's daily */
+    const todayIdx = 0;
+    const hiF = fahr(d.daily.temperature_2m_max[todayIdx]);
+    const loF = fahr(d.daily.temperature_2m_min[todayIdx]);
+
+    /* Sunrise/Sunset */
+    const srRaw = d.daily.sunrise[todayIdx];
+    const ssRaw = d.daily.sunset[todayIdx];
+    const srDate = new Date(srRaw);
+    const ssDate = new Date(ssRaw);
+    const fmtTime = dt => {
+      let h = dt.getHours(), m = dt.getMinutes(), ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + String(m).padStart(2,'0') + ' ' + ap;
+    };
+    const daylightMs  = ssDate - srDate;
+    const dlH = Math.floor(daylightMs / 3600000);
+    const dlM = Math.floor((daylightMs % 3600000) / 60000);
+
+    /* Hourly — next 12 hours from current hour */
+    const nowH = now.getHours();
+    const nowDateStr = now.toISOString().slice(0,10);
+    const hourlyTimes = d.hourly.time;
+    let hourlyStart = hourlyTimes.findIndex(t => t.startsWith(nowDateStr + 'T' + String(nowH).padStart(2,'0')));
+    if (hourlyStart < 0) hourlyStart = 0;
+    const hourSlice = Array.from({length: 12}, (_,i) => hourlyStart + i)
+      .filter(i => i < hourlyTimes.length);
+
+    const hourlyHTML = hourSlice.map((i, idx) => {
+      const tRaw = hourlyTimes[i];
+      const hNum = parseInt(tRaw.slice(11,13));
+      const isNow = idx === 0;
+      const label = isNow ? 'NOW' : (hNum === 0 ? '12AM' : hNum < 12 ? hNum + 'AM' : hNum === 12 ? '12PM' : (hNum-12) + 'PM');
+      const tF = fahr(d.hourly.temperature_2m[i]);
+      const hCode = d.hourly.weather_code[i];
+      const rain = d.hourly.precipitation_probability[i] || 0;
+      const wind = Math.round(d.hourly.wind_speed_10m[i]);
+      return `<div class="wx-hour${isNow ? ' now' : ''}">
+        <div class="wx-hour-time">${label}</div>
+        <div class="wx-hour-icon">${wxIcon(hCode)}</div>
+        <div class="wx-hour-temp">${tF}°</div>
+        <div class="wx-hour-rain">${rain}%</div>
+        <div class="wx-hour-wind">${wind}mph</div>
+      </div>`;
+    }).join('');
+
+    /* 5-day forecast (skip today = index 0) */
+    const fcHTML = d.daily.time.slice(1, 6).map((dateStr, i) => {
+      const fi = i + 1;
+      const fDate = new Date(dateStr + 'T12:00:00');
+      const dayLabel = DAYS[fDate.getDay()];
+      const dateLabel = MONTHS[fDate.getMonth()] + ' ' + fDate.getDate();
+      const fCode = d.daily.weather_code[fi];
+      const fHi = fahr(d.daily.temperature_2m_max[fi]);
+      const fLo = fahr(d.daily.temperature_2m_min[fi]);
+      const fRain = d.daily.precipitation_probability_max[fi] || 0;
+      return `<div class="wx-fc-row">
+        <div class="wx-fc-day">${dayLabel}<small>${dateLabel}</small></div>
+        <div class="wx-fc-icon">${wxIcon(fCode)}</div>
+        <div class="wx-fc-desc">${wxDesc(fCode)}</div>
+        <div class="wx-fc-hi">${fHi}°</div>
+        <div class="wx-fc-lo">${fLo}°</div>
+        <div class="wx-fc-rain">${fRain}%</div>
+      </div>`;
+    }).join('');
+
+    /* Safety callouts */
+    const safetyItems = safetyCallouts(tempF, hi, windMph, precip, uv);
+    const safetyHTML = safetyItems.map(s => `<li>${s}</li>`).join('');
+
+    /* Alert banner — only if significant */
+    let alertHTML = '';
+    if (windMph >= 20 || precip >= 40 || tempF >= 95 || code >= 80) {
+      let msg = [];
+      if (windMph >= 20) msg.push(`Winds ${windMph} mph${gustMph > windMph ? ', gusts to ' + gustMph + ' mph' : ''}`);
+      if (code >= 95) msg.push('Thunderstorm conditions possible');
+      else if (code >= 80 || precip >= 40) msg.push(`Precipitation likely (${precip}%)`);
+      if (tempF >= 95) msg.push(`Extreme heat — ${tempF}°F / feels like ${hi}°F`);
+      alertHTML = `<div class="wx-alert"><span>⚠️</span><span>${msg.join(' · ')}. Monitor conditions.</span></div>`;
+    }
+
+    /* Heat stress */
+    let heatLabel, heatDesc, heatBadge;
+    if (hi >= 103)      { heatLabel = 'Extreme'; heatDesc = 'Mandatory work-rest cycles. Limit exertion.'; heatBadge = 'wx-badge-bad'; }
+    else if (hi >= 91)  { heatLabel = 'High'; heatDesc = 'Hydration & shade breaks every hour.'; heatBadge = 'wx-badge-bad'; }
+    else if (hi >= 80)  { heatLabel = 'Moderate'; heatDesc = 'Stay hydrated. Watch for fatigue.'; heatBadge = 'wx-badge-warn'; }
+    else                { heatLabel = 'Low'; heatDesc = 'Standard hydration protocols.'; heatBadge = 'wx-badge-ok'; }
+
+    /* Wind risk */
+    let craneLabel, craneDesc, craneBadge;
+    if (gustMph >= 30)     { craneLabel = gustMph + ' mph gusts'; craneDesc = 'Suspend aerial lift & crane ops.'; craneBadge = 'wx-badge-bad'; }
+    else if (windMph >= 20){ craneLabel = windMph + '–' + gustMph + ' mph'; craneDesc = 'Use caution with aerial lifts & hoisting.'; craneBadge = 'wx-badge-warn'; }
+    else                   { craneLabel = windMph + ' mph'; craneDesc = 'Normal aerial ops permitted.'; craneBadge = 'wx-badge-ok'; }
+
+    /* Rain/lightning */
+    let rainLabel, rainDesc, rainBadge;
+    if (precip >= 60)      { rainLabel = precip + '% Chance'; rainDesc = 'Suspend ops if lightning within 10 mi.'; rainBadge = 'wx-badge-bad'; }
+    else if (precip >= 30) { rainLabel = precip + '% Chance'; rainDesc = 'Suspend ops if lightning within 10 mi.'; rainBadge = 'wx-badge-warn'; }
+    else                   { rainLabel = precip + '% Chance'; rainDesc = 'Suspend ops if lightning within 10 mi.'; rainBadge = 'wx-badge-ok'; }
+
+    /* UV */
+    let uvLabel, uvDesc, uvBadge;
+    const uvMax = d.daily.uv_index_max[0] || uv;
+    if (uvMax >= 8)      { uvLabel = uvMax.toFixed(1) + ' — Very High'; uvDesc = 'Sunscreen required. Seek shade midday.'; uvBadge = 'wx-badge-bad'; }
+    else if (uvMax >= 5) { uvLabel = uvMax.toFixed(1) + ' — Moderate'; uvDesc = 'Apply SPF 15+ for extended outdoor work.'; uvBadge = 'wx-badge-warn'; }
+    else                 { uvLabel = uvMax.toFixed(1) + ' — Low'; uvDesc = 'Low UV exposure risk today.'; uvBadge = 'wx-badge-ok'; }
+
+    /* Air quality — static as Open-Meteo free tier doesn't include AQ */
+    const updatedStr = now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) + ' · '
+      + MONTHS[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+
+    body.innerHTML = `
+      ${alertHTML}
+      <div class="wx-hero">
+        <div>
+          <div class="wx-temp">${tempF}<sup>°F</sup></div>
+          <div class="wx-feels">Feels like ${feelsF}°F &nbsp;·&nbsp; Heat index ${hi}°F</div>
+          <div class="wx-updated"><span class="wx-live-dot"></span>${updatedStr}</div>
+        </div>
+        <div class="wx-cond">
+          <div class="wx-cond-icon">${wxIcon(code)}</div>
+          <div class="wx-cond-label">${wxDesc(code)}</div>
+        </div>
+        <div class="wx-hilo">
+          <div class="wx-hilo-row">
+            <div><div class="wx-hilo-lbl">High</div><div class="wx-hilo-val hi">${hiF}°</div></div>
+            <div><div class="wx-hilo-lbl">Low</div><div class="wx-hilo-val lo">${loF}°</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wx-stats">
+        <div class="wx-stat"><div class="wx-stat-icon">💧</div><div class="wx-stat-lbl">Humidity</div><div class="wx-stat-val">${rh}%</div><div class="wx-stat-sub">Dew pt ${Math.round(tempF - (100 - rh) / 5)}°F</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon">💨</div><div class="wx-stat-lbl">Wind</div><div class="wx-stat-val">${windMph}mph</div><div class="wx-stat-sub">${wdir} · gust ${gustMph}</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon">👁️</div><div class="wx-stat-lbl">Visibility</div><div class="wx-stat-val">${visMi} mi</div><div class="wx-stat-sub">${parseInt(visMi) >= 7 ? 'Good' : parseInt(visMi) >= 3 ? 'Moderate' : 'Poor'}</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon">🌡️</div><div class="wx-stat-lbl">Pressure</div><div class="wx-stat-val">${pres}</div><div class="wx-stat-sub">in Hg</div></div>
+      </div>
+
+      <div class="wx-section-lbl">On-Site Conditions</div>
+      <div class="wx-site-grid">
+        <div class="wx-site-card">
+          <div class="wx-site-icon">☀️</div>
+          <div>
+            <div class="wx-site-title">UV Index</div>
+            <div class="wx-site-val">${uvLabel}</div>
+            <div class="wx-site-desc">${uvDesc}</div>
+            <span class="wx-badge ${uvBadge}">${uvBadge === 'wx-badge-bad' ? 'High Risk' : uvBadge === 'wx-badge-warn' ? 'Moderate Risk' : 'Low Risk'}</span>
+          </div>
+        </div>
+        <div class="wx-site-card">
+          <div class="wx-site-icon">💨</div>
+          <div>
+            <div class="wx-site-title">Crane / Lift Risk</div>
+            <div class="wx-site-val">${craneLabel}</div>
+            <div class="wx-site-desc">${craneDesc}</div>
+            <span class="wx-badge ${craneBadge}">${craneBadge === 'wx-badge-bad' ? 'Suspend Ops' : craneBadge === 'wx-badge-warn' ? 'Caution' : 'Clear'}</span>
+          </div>
+        </div>
+        <div class="wx-site-card">
+          <div class="wx-site-icon">🌧️</div>
+          <div>
+            <div class="wx-site-title">Rain / Lightning</div>
+            <div class="wx-site-val">${rainLabel}</div>
+            <div class="wx-site-desc">${rainDesc}</div>
+            <span class="wx-badge ${rainBadge}">${rainBadge === 'wx-badge-bad' ? 'High Risk' : rainBadge === 'wx-badge-warn' ? 'Monitor' : 'Low Risk'}</span>
+          </div>
+        </div>
+        <div class="wx-site-card">
+          <div class="wx-site-icon">🥵</div>
+          <div>
+            <div class="wx-site-title">Heat Stress</div>
+            <div class="wx-site-val">${heatLabel}</div>
+            <div class="wx-site-desc">${heatDesc}</div>
+            <span class="wx-badge ${heatBadge}">${heatLabel === 'Low' ? 'Normal' : heatLabel === 'Moderate' ? 'Stay Hydrated' : 'Action Required'}</span>
+          </div>
+        </div>
+        <div class="wx-site-card">
+          <div class="wx-site-icon">👷</div>
+          <div>
+            <div class="wx-site-title">Site Status</div>
+            <div class="wx-site-val">${precip >= 60 || gustMph >= 30 || hi >= 103 ? 'Suspend / Shelter' : precip >= 30 || windMph >= 20 || hi >= 91 ? 'Proceed w/ Care' : 'Clear to Work'}</div>
+            <div class="wx-site-desc">${precip >= 60 || gustMph >= 30 ? 'Rain/wind threshold exceeded.' : hi >= 91 ? 'Heat stress is primary concern.' : 'Conditions within safe range.'}</div>
+            <span class="wx-badge ${precip >= 60 || gustMph >= 30 || hi >= 103 ? 'wx-badge-bad' : precip >= 30 || windMph >= 20 || hi >= 91 ? 'wx-badge-warn' : 'wx-badge-ok'}">${precip >= 60 || gustMph >= 30 || hi >= 103 ? 'Stop Work' : precip >= 30 || windMph >= 20 || hi >= 91 ? 'Moderate' : 'Green Light'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wx-section-lbl">Hourly Forecast</div>
+      <div class="wx-hourly-scroll"><div class="wx-hourly-row">${hourlyHTML}</div></div>
+
+      <div class="wx-section-lbl">5-Day Outlook</div>
+      <div class="wx-forecast">
+        <div class="wx-fc-row wx-fc-head"><span>Day</span><span></span><span>Conditions</span><span style="text-align:right">Hi</span><span style="text-align:right">Lo</span><span style="text-align:right">Rain</span></div>
+        <div class="wx-fc-row wx-today">
+          <div class="wx-fc-day">${DAYS[now.getDay()]}<small>${MONTHS[now.getMonth()]} ${now.getDate()} · Today</small></div>
+          <div class="wx-fc-icon">${wxIcon(d.daily.weather_code[0])}</div>
+          <div class="wx-fc-desc">${wxDesc(d.daily.weather_code[0])}</div>
+          <div class="wx-fc-hi">${fahr(d.daily.temperature_2m_max[0])}°</div>
+          <div class="wx-fc-lo">${fahr(d.daily.temperature_2m_min[0])}°</div>
+          <div class="wx-fc-rain">${d.daily.precipitation_probability_max[0] || 0}%</div>
+        </div>
+        ${fcHTML}
+      </div>
+
+      <div class="wx-section-lbl">Daylight</div>
+      <div class="wx-daylight">
+        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunrise</div><div class="wx-sun-icon">🌅</div><div class="wx-sun-time">${fmtTime(srDate)}</div></div>
+        <div class="wx-sun-div"></div>
+        <div class="wx-day-center"><div class="wx-sun-icon">☀️</div><div class="wx-day-val">${dlH}h ${dlM}m</div><div class="wx-day-lbl">Daylight Today</div></div>
+        <div class="wx-sun-div"></div>
+        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunset</div><div class="wx-sun-icon">🌇</div><div class="wx-sun-time">${fmtTime(ssDate)}</div></div>
+      </div>
+
+      <div class="wx-safety">
+        <div class="wx-safety-title">⛑️ Field Safety Reminders</div>
+        <ul class="wx-safety-list">${safetyHTML}</ul>
+      </div>
+    `;
+
+    if (footer) footer.textContent = 'Open-Meteo · Houston, TX · Updated ' + updatedStr + ' · YSD Field Ops';
+  } catch(err) {
+    body.innerHTML = `<div style="padding:30px 16px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:10px;">⚠️</div>
+      <div style="color:var(--accent);font-family:'Barlow Condensed',sans-serif;letter-spacing:2px;font-size:13px;font-weight:700;">WEATHER UNAVAILABLE</div>
+      <div style="color:var(--muted);font-size:11px;margin-top:6px;">Check network connection and try again.</div>
+      <button onclick="fetchWeather()" style="margin-top:14px;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:2px;cursor:pointer;">RETRY</button>
+    </div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  }
+}
+
+
+/* ════════════════════════════════════════════
+   YSD AUTH SYSTEM
+════════════════════════════════════════════ */
+const TAB_LABELS = {
+  sites: 'Job Sites', crew: 'Crew Directory', pm: 'Project Managers', weather: 'Weather',
+  groupchat: 'Group Chat', dm: 'Direct Messages'
+};
+
+let _loginSelectedUser = null;
+let _pinBuffer = '';
+let _allUsers = [];
+
+function showLoginScreen() {
+  document.getElementById('ysdLoginScreen').style.display = 'flex';
+  loadLoginUsers();
+}
+
+function hideLoginScreen() {
+  document.getElementById('ysdLoginScreen').style.display = 'none';
+}
+
+async function loadLoginUsers() {
+  const list = document.getElementById('loginUserList');
+  list.innerHTML = '<div class="login-loading">⟳ Loading users…</div>';
+  try {
+    const db = window._ysdDB;
+    if (!db) { setTimeout(loadLoginUsers, 500); return; }
+    const snap = await window._fsGetDocs(window._fsColl(db, 'users'));
+    _allUsers = [];
+    snap.forEach(d => _allUsers.push({ id: d.id, ...d.data() }));
+    _allUsers.sort((a,b) => {
+      if (a.role === 'admin') return -1;
+      if (b.role === 'admin') return 1;
+      return a.name.localeCompare(b.name);
+    });
+    if (_allUsers.length === 0) {
+      list.innerHTML = '<div class="login-loading">No users found.</div>';
+      return;
+    }
+    list.innerHTML = _allUsers.map(u => `
+      <button class="login-user-btn" onclick="selectLoginUser('${u.id}')" id="lub-${u.id}">
+        <div class="login-user-avatar">${u.name.charAt(0).toUpperCase()}</div>
+        <div class="login-user-info">
+          <div class="login-user-name">${u.name}</div>
+          <div class="login-user-role">${u.role === 'admin' ? '⭐ Admin' : 'Field User'}</div>
+        </div>
+      </button>`).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="login-loading" style="color:#f08080;">⚠️ Could not load users. Check connection.</div>';
+  }
+}
+
+function selectLoginUser(userId) {
+  _loginSelectedUser = _allUsers.find(u => u.id === userId);
+  if (!_loginSelectedUser) return;
+  document.querySelectorAll('.login-user-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('lub-' + userId).classList.add('selected');
+  document.getElementById('loginPinName').textContent = _loginSelectedUser.name.split(' ')[0];
+  _pinBuffer = '';
+  document.getElementById('loginPinInput').value = '';
+  document.getElementById('loginError').textContent = '';
+  updatePinDisplay();
+  document.getElementById('loginStepUser').style.display = 'none';
+  document.getElementById('loginStepPin').style.display = 'block';
+  setTimeout(() => document.getElementById('loginPinInput').focus(), 100);
+}
+
+function backToUserSelect() {
+  document.getElementById('loginStepPin').style.display = 'none';
+  document.getElementById('loginStepUser').style.display = 'block';
+  _loginSelectedUser = null;
+  _pinBuffer = '';
+}
+
+function pinPad(val) {
+  if (val === 'back') {
+    _pinBuffer = _pinBuffer.slice(0, -1);
+    document.getElementById('loginPinInput').value = _pinBuffer;
+  } else {
+    _pinBuffer += val;
+    document.getElementById('loginPinInput').value = _pinBuffer;
+  }
+  updatePinDisplay();
+}
+
+function handlePinInput(val) {
+  _pinBuffer = val;
+  updatePinDisplay();
+}
+
+function updatePinDisplay() {
+  const display = document.getElementById('loginPinDisplay');
+  const len = Math.max(_pinBuffer.length, 6);
+  display.innerHTML = Array.from({length: len}, (_, i) =>
+    `<div class="pin-dot${i < _pinBuffer.length ? ' filled' : ''}"></div>`
+  ).join('');
+}
+
+async function submitLogin() {
+  if (!_loginSelectedUser) return;
+  const entered = _pinBuffer.trim();
+  if (!entered) {
+    showLoginError('Please enter your PIN.');
+    return;
+  }
+  if (entered !== _loginSelectedUser.pin) {
+    showLoginError('Incorrect PIN. Try again.');
+    _pinBuffer = '';
+    document.getElementById('loginPinInput').value = '';
+    updatePinDisplay();
+    // Shake dots
+    document.querySelectorAll('.pin-dot').forEach(d => {
+      d.classList.add('shake');
+      setTimeout(() => d.classList.remove('shake'), 400);
+    });
+    return;
+  }
+
+  document.getElementById('loginError').textContent = '';
+  const remember = document.getElementById('rememberMe').checked;
+  if (remember) {
+    localStorage.setItem('ysd_remembered', JSON.stringify(_loginSelectedUser));
+  } else {
+    localStorage.removeItem('ysd_remembered');
+  }
+  window._ysdCurrentUser = _loginSelectedUser;
+  applyUserSession(_loginSelectedUser);
+}
+
+function showLoginError(msg) {
+  document.getElementById('loginError').textContent = msg;
+}
+
+function applyUserSession(user) {
+  hideLoginScreen();
+  // Clear old localStorage data so Firebase is the source of truth
+  localStorage.removeItem('ysd_crews');
+  localStorage.removeItem('ysd_jslocations');
+  // Update remembered session with latest user data from Firebase
+  if (localStorage.getItem('ysd_remembered')) {
+    localStorage.setItem('ysd_remembered', JSON.stringify(user));
+  }
+  // Load live data from Firebase on login
+  setTimeout(() => {
+    jsLoadFromFirebase();
+    crewLoad().then(() => crewRender());
+  }, 300);
+  // Show/hide tabs based on permissions
+  const tabs = user.tabs || {};
+  const tabMap = {
+    sites: 'tab-sites',
+    crew: 'tab-crew',
+    pm: 'pmTabWrap',
+    weather: null // weather is the logo button - always visible
+  };
+  // Messages tab: admins always see it; others need groupchat or dm permission
+  const tabs2 = user.tabs || {};
+  const showMessages = user.role === 'admin' || tabs2.groupchat || tabs2.dm;
+  const msgTabEl = document.getElementById('tab-messages');
+  if (msgTabEl) msgTabEl.style.display = showMessages ? '' : 'none';
+  Object.entries(tabMap).forEach(([key, elId]) => {
+    if (!elId) return;
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.style.display = tabs[key] ? '' : 'none';
+  });
+  // Show admin gear if admin
+  const adminBtn = document.getElementById('adminTabBtn');
+  if (adminBtn) adminBtn.classList.toggle('visible', user.role === 'admin');
+
+  // Switch to first available tab
+  const firstTab = ['sites','crew','pm','messages'].find(t => t === 'messages' ? showMessages : tabs[t]);
+  if (firstTab) switchTab(firstTab);
+}
+
+function logout() {
+  localStorage.removeItem('ysd_remembered');
+  window._ysdCurrentUser = null;
+  // Reset tabs visibility
+  ['tab-sites','tab-crew','pmTabWrap'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = '';
+  });
+  // Hide messages tab on logout until permissions re-checked
+  const msgEl = document.getElementById('tab-messages');
+  if (msgEl) msgEl.style.display = 'none';
+  const adminBtn = document.getElementById('adminTabBtn');
+  if (adminBtn) adminBtn.classList.remove('visible');
+  showLoginScreen();
+}
+
+/* ── Admin Panel ── */
+function openAdminPanel() {
+  document.getElementById('adminPanel').classList.add('open');
+  loadAdminUsers();
+}
+function closeAdminPanel() {
+  document.getElementById('adminPanel').classList.remove('open');
+}
+
+async function loadAdminUsers() {
+  const list = document.getElementById('adminUserList');
+  list.innerHTML = '<div class="login-loading">⟳ Loading…</div>';
+  try {
+    const db = window._ysdDB;
+    const snap = await window._fsGetDocs(window._fsColl(db, 'users'));
+    let users = [];
+    snap.forEach(d => users.push({ id: d.id, ...d.data() }));
+    users.sort((a,b) => a.role === 'admin' ? -1 : b.role === 'admin' ? 1 : a.name.localeCompare(b.name));
+
+    if (users.length === 0) { list.innerHTML = '<div class="login-loading">No users.</div>'; return; }
+
+    list.innerHTML = users.map(u => {
+      const tabs = u.tabs || {};
+      const tabToggles = Object.entries(TAB_LABELS).map(([k,lbl]) =>
+        `<span class="admin-tab-toggle${tabs[k] ? ' on' : ''}"
+          onclick="toggleUserTab('${u.id}','${k}',this)"
+          data-tab="${k}">${lbl}</span>`
+      ).join('');
+      const isAdmin = u.role === 'admin';
+      return `<div class="admin-user-row" id="aur-${u.id}">
+        <div class="admin-user-row-header">
+          <div>
+            <div class="admin-user-row-name">${u.name}</div>
+            <div class="admin-user-row-role">${isAdmin ? '⭐ Admin' : 'Field User'}</div>
+          </div>
+          <div style="font-size:10px;color:#7b8299;letter-spacing:1px;">PIN: ${isAdmin ? '••••••••' : u.pin}</div>
+        </div>
+        <div class="admin-tab-toggles">${tabToggles}</div>
+        <div class="admin-user-actions">
+          <button class="admin-btn" onclick="promptResetPin('${u.id}','${u.name}')">Reset PIN</button>
+          ${!isAdmin ? `<button class="admin-btn danger" onclick="deleteUser('${u.id}','${u.name}')">Remove</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="login-loading" style="color:#f08080;">⚠️ Error loading users.</div>';
+  }
+}
+
+async function toggleUserTab(userId, tabKey, el) {
+  try {
+    const db = window._ysdDB;
+    const ref = window._fsDoc(db, 'users', userId);
+    const snap = await window._fsGetDoc(ref);
+    if (!snap.exists()) return;
+    const data = snap.data();
+    const tabs = data.tabs || {};
+    tabs[tabKey] = !tabs[tabKey];
+    await window._fsSetDoc(ref, { ...data, tabs }, { merge: true });
+    el.classList.toggle('on', tabs[tabKey]);
+  } catch(e) {
+    alert('Error updating permissions.');
+  }
+}
+
+async function promptResetPin(userId, userName) {
+  const newPin = prompt('Enter new PIN for ' + userName + ':');
+  if (!newPin || !newPin.trim()) return;
+  try {
+    const db = window._ysdDB;
+    const ref = window._fsDoc(db, 'users', userId);
+    const snap = await window._fsGetDoc(ref);
+    if (!snap.exists()) return;
+    await window._fsSetDoc(ref, { ...snap.data(), pin: newPin.trim() }, { merge: true });
+    // Update remembered session if it's this user
+    const saved = localStorage.getItem('ysd_remembered');
+    if (saved) {
+      const u = JSON.parse(saved);
+      if (u.id === userId) {
+        u.pin = newPin.trim();
+        localStorage.setItem('ysd_remembered', JSON.stringify(u));
+      }
+    }
+    loadAdminUsers();
+    alert('PIN updated for ' + userName);
+  } catch(e) {
+    alert('Error resetting PIN.');
+  }
+}
+
+async function deleteUser(userId, userName) {
+  if (!confirm('Remove ' + userName + ' from the app? This cannot be undone.')) return;
+  try {
+    const db = window._ysdDB;
+    await window._fsDeleteDoc(window._fsDoc(db, 'users', userId));
+    // Clear remembered if it was this user
+    const saved = localStorage.getItem('ysd_remembered');
+    if (saved) {
+      const u = JSON.parse(saved);
+      if (u.id === userId) localStorage.removeItem('ysd_remembered');
+    }
+    loadAdminUsers();
+  } catch(e) {
+    alert('Error removing user.');
+  }
+}
+
+async function addNewUser() {
+  const name = document.getElementById('newUserName').value.trim();
+  const pin  = document.getElementById('newUserPin').value.trim();
+  const errEl = document.getElementById('adminError');
+  if (!name) { errEl.textContent = 'Please enter a name.'; return; }
+  if (!pin)  { errEl.textContent = 'Please enter a PIN.'; return; }
+  errEl.textContent = '';
+  const tabs = {
+    sites:    document.getElementById('nc-sites').checked,
+    crew:     document.getElementById('nc-crew').checked,
+    pm:       document.getElementById('nc-pm').checked,
+    weather:  document.getElementById('nc-weather').checked,
+    groupchat:document.getElementById('nc-groupchat').checked,
+    dm:       document.getElementById('nc-dm').checked
+  };
+  const userId = name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'') + '_' + Date.now().toString(36);
+  try {
+    const db = window._ysdDB;
+    await window._fsSetDoc(window._fsDoc(db, 'users', userId), {
+      name, pin, role: 'user', tabs, createdAt: Date.now()
+    });
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserPin').value = '';
+    loadAdminUsers();
+    errEl.style.color = '#22c55e';
+    errEl.textContent = '✓ ' + name + ' added successfully.';
+    setTimeout(() => { errEl.textContent = ''; errEl.style.color = '#f08080'; }, 3000);
+  } catch(e) {
+    errEl.textContent = 'Error adding user. Check connection.';
+  }
+}
+
+
+
+/* ════════════════════════════════════════════
+   MESSAGING SYSTEM
+════════════════════════════════════════════ */
+let _msgTab = 'announce';      // current sub-tab: announce | group | dm
+let _msgDMUser = null;         // current DM target user object
+let _msgListeners = {};        // active Firestore listeners
+let _msgLastSeen = {};         // { channelKey: timestamp } stored in localStorage
+
+function msgGetLastSeen(key) {
+  try { const s = localStorage.getItem('ysd_lastseen_' + key); return s ? parseInt(s) : 0; }
+  catch(e) { return 0; }
+}
+function msgSetLastSeen(key) {
+  try { localStorage.setItem('ysd_lastseen_' + key, Date.now()); } catch(e) {}
+}
+
+function switchMsgTab(tab) {
+  _msgTab = tab;
+  _msgDMUser = null;
+  document.querySelectorAll('.msg-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('msgtab-' + tab).classList.add('active');
+  document.getElementById('dmUserList').style.display = tab === 'dm' ? 'block' : 'none';
+
+  if (tab === 'announce') {
+    document.getElementById('msgChatTitle').textContent = '📢 Announcements';
+    document.getElementById('msgChatSub').textContent = 'Admin posts only · Read by all';
+    const isAdmin = window._ysdCurrentUser && window._ysdCurrentUser.role === 'admin';
+    document.getElementById('msgInputBar').style.display = isAdmin ? 'flex' : 'none';
+    msgSetLastSeen('announce');
+    document.getElementById('badge-announce').classList.remove('show');
+    msgListenChannel('announce');
+  } else if (tab === 'group') {
+    document.getElementById('msgChatTitle').textContent = '👥 Group Chat';
+    document.getElementById('msgChatSub').textContent = 'Everyone in the crew';
+    document.getElementById('msgInputBar').style.display = 'flex';
+    msgSetLastSeen('group');
+    document.getElementById('badge-group').classList.remove('show');
+    msgListenChannel('group');
+  } else if (tab === 'dm') {
+    document.getElementById('msgChatTitle').textContent = '💬 Direct Messages';
+    document.getElementById('msgChatSub').textContent = 'Select a person to chat';
+    document.getElementById('msgInputBar').style.display = 'none';
+    document.getElementById('msgMessages').innerHTML = '<div class="msg-empty">👆 Select someone above to start a conversation</div>';
+    msgLoadDMList();
+  }
+}
+
+function msgChannelKey(type, otherId) {
+  if (type === 'dm') {
+    const myId = window._ysdCurrentUser.id;
+    return 'dm_' + [myId, otherId].sort().join('_');
+  }
+  return type; // 'announce' or 'group'
+}
+
+let _msgUnsubscribe = null;
+async function msgListenChannel(channelKey) {
+  const db = await waitForDB();
+  if (!db) return;
+
+  // Unsubscribe previous listener
+  if (_msgUnsubscribe) { _msgUnsubscribe(); _msgUnsubscribe = null; }
+
+  document.getElementById('msgMessages').innerHTML = '<div class="msg-loading">⟳ LOADING…</div>';
+
+  // Wait for messaging helpers to be ready
+  let attempts = 0;
+  while (!window._fsMsgQuery && attempts < 30) {
+    await new Promise(r => setTimeout(r, 200));
+    attempts++;
+  }
+  if (!window._fsMsgQuery) {
+    document.getElementById('msgMessages').innerHTML = '<div class="msg-empty">Messaging not ready. Try again.</div>';
+    return;
+  }
+
+  try {
+    const q = window._fsMsgQuery(channelKey);
+    _msgUnsubscribe = window._fsMsgListen(q, (snapshot) => {
+      const msgs = [];
+      snapshot.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+      msgRenderMessages(msgs, channelKey);
+    });
+  } catch(e) {
+    console.error('msgListenChannel error:', e);
+    document.getElementById('msgMessages').innerHTML = '<div class="msg-empty">Could not load messages.</div>';
+  }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const user = window._ysdCurrentUser;
+  if (!user) return;
+
+  let channelKey;
+  if (_msgTab === 'dm' && _msgDMUser) {
+    channelKey = msgChannelKey('dm', _msgDMUser.id);
+  } else if (_msgTab === 'group') {
+    channelKey = 'group';
+  } else if (_msgTab === 'announce' && user.role === 'admin') {
+    channelKey = 'announce';
+  } else { return; }
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('msgSendBtn').disabled = true;
+
+  try {
+    const db = await waitForDB();
+    await window._fsAddMsg(db, channelKey, {
+      text,
+      senderId: user.id,
+      senderName: user.name,
+      timestamp: Date.now(),
+      channel: channelKey
+    });
+  } catch(e) {
+    console.error('sendMessage error:', e);
+    input.value = text; // restore on error
+  }
+  document.getElementById('msgSendBtn').disabled = false;
+}
+
+async function deleteMessage(channelKey, msgId) {
+  if (!confirm('Delete this message?')) return;
+  try {
+    const db = await waitForDB();
+    await window._fsDeleteMsg(db, channelKey, msgId);
+  } catch(e) { alert('Could not delete message.'); }
+}
+
+function msgRenderMessages(msgs, channelKey) {
+  const el = document.getElementById('msgMessages');
+  const user = window._ysdCurrentUser;
+  const isAdmin = user && user.role === 'admin';
+  const isAnnounce = channelKey === 'announce';
+
+  if (!msgs.length) {
+    el.innerHTML = '<div class="msg-empty">No messages yet.<br>' +
+      (isAnnounce && !isAdmin ? 'Announcements from admin will appear here.' :
+       'Be the first to say something! 👋') + '</div>';
+    return;
+  }
+
+  const wasAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 60;
+
+  el.innerHTML = msgs.map(m => {
+    const isMine = m.senderId === user.id;
+    const isAnn  = channelKey === 'announce';
+    let wrapClass = isAnn ? 'announce' : (isMine ? 'mine' : 'theirs');
+    const time = new Date(m.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const dateStr = new Date(m.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const deleteBtn = isAdmin
+      ? `<button class="msg-delete-btn" onclick="deleteMessage('${channelKey}','${m.id}')" title="Delete">🗑</button>`
+      : '';
+    const senderLabel = !isMine || isAnn ? `<div class="msg-sender">${msgEsc(m.senderName)}</div>` : '';
+    return `<div class="msg-bubble-wrap ${wrapClass}">
+      ${senderLabel}
+      <div class="msg-bubble">${msgEsc(m.text)}${deleteBtn}</div>
+      <div class="msg-time">${dateStr} · ${time}</div>
+    </div>`;
+  }).join('');
+
+  if (wasAtBottom) el.scrollTop = el.scrollHeight;
+}
+
+function msgEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+async function msgLoadDMList() {
+  const db = await waitForDB();
+  if (!db) return;
+  const list = document.getElementById('dmUserList');
+  list.innerHTML = '<div class="msg-loading" style="padding:12px 16px;">⟳ Loading…</div>';
+
+  try {
+    const snap = await window._fsGetDocs(window._fsColl(db, 'users'));
+    const users = [];
+    snap.forEach(d => {
+      const u = { id: d.id, ...d.data() };
+      // Only show users who have DM permission and aren't the current user
+      if (u.id !== window._ysdCurrentUser.id && u.tabs && u.tabs.dm) {
+        users.push(u);
+      }
+    });
+
+    if (!users.length) {
+      list.innerHTML = '<div class="msg-empty" style="padding:12px 16px;font-size:11px;">No users available for DM yet.<br>Admin can enable DM access in Admin Panel.</div>';
+      return;
+    }
+
+    list.innerHTML = users.map(u => `
+      <div class="dm-item" onclick="openDM(${JSON.stringify(u).replace(/"/g,'&quot;')})" id="dmitem-${u.id}">
+        <div class="dm-avatar">${u.name.charAt(0).toUpperCase()}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="dm-name">${msgEsc(u.name)}</div>
+          <div class="dm-preview" id="dmpreview-${u.id}">Tap to chat</div>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="msg-loading" style="padding:12px;color:#f08080;">Error loading users.</div>';
+  }
+}
+
+function openDM(user) {
+  _msgDMUser = user;
+  document.querySelectorAll('.dm-item').forEach(i => i.classList.remove('active'));
+  const el = document.getElementById('dmitem-' + user.id);
+  if (el) el.classList.add('active');
+  document.getElementById('msgChatTitle').textContent = '💬 ' + user.name;
+  document.getElementById('msgChatSub').textContent = 'Private conversation';
+  document.getElementById('msgInputBar').style.display = 'flex';
+  document.getElementById('msgInput').focus();
+  const key = msgChannelKey('dm', user.id);
+  msgSetLastSeen(key);
+  msgListenChannel(key);
+}
+
+// Called when switching to messages tab
+function onEnterMessages() {
+  switchMsgTab(_msgTab);
+}
+
+</script>
+
+<!-- ═══════════════════════════════════════════
+     WEATHER PANEL OVERLAY
+═══════════════════════════════════════════ -->
+<div class="wx-overlay" id="wxOverlay" onclick="handleWxOverlayClick(event)">
+  <div class="wx-panel" id="wxPanel">
+
+    <div class="wx-panel-header">
+      <div class="wx-panel-title">⛅ <span>Houston</span> Weather</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button id="wxRefreshBtn" class="wx-close" onclick="fetchWeather()" title="Refresh weather" style="font-size:13px;">↺</button>
+        <button class="wx-close" onclick="closeWeather()">✕</button>
+      </div>
+    </div>
+
+    <div class="wx-body" id="wxBody">
+      <div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">⟳ LOADING WEATHER…</div>
+    </div><!-- /wx-body -->
+    <div class="wx-panel-footer" id="wxFooter">Open-Meteo · Houston, TX · YSD Field Ops</div>
+  </div><!-- /wx-panel -->
+</div><!-- /wx-overlay -->
+
+
+<!-- ═══════════════════════════════════════════
+     MESSAGES PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-messages">
+
+  <!-- Channel Tabs -->
+  <div class="msg-sidebar">
+    <div class="msg-tabs">
+      <button class="msg-tab active" id="msgtab-announce" onclick="switchMsgTab('announce')">
+        📢 Announcements<span class="msg-badge" id="badge-announce"></span>
+      </button>
+      <button class="msg-tab" id="msgtab-group" onclick="switchMsgTab('group')">
+        👥 Group Chat<span class="msg-badge" id="badge-group"></span>
+      </button>
+      <button class="msg-tab" id="msgtab-dm" onclick="switchMsgTab('dm')">
+        💬 Direct<span class="msg-badge" id="badge-dm"></span>
+      </button>
+    </div>
+    <!-- DM User List (shown when DM tab active) -->
+    <div class="dm-list" id="dmUserList" style="display:none;"></div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="msg-chat-area">
+    <div class="msg-chat-header">
+      <div>
+        <div class="msg-chat-title" id="msgChatTitle">📢 Announcements</div>
+        <div class="msg-chat-sub" id="msgChatSub">Admin posts only · Read by all</div>
+      </div>
+    </div>
+    <div class="msg-messages" id="msgMessages">
+      <div class="msg-loading">⟳ LOADING…</div>
+    </div>
+    <div class="msg-input-bar" id="msgInputBar">
+      <textarea class="msg-input" id="msgInput" placeholder="Type a message…" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+      <button class="msg-send-btn" onclick="sendMessage()" id="msgSendBtn">➤</button>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
