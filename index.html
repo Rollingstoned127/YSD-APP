@@ -12,21 +12,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 
+/* ── Dark Mode (default) ── */
 :root {
-  --bg: #0a0c10;
-  --surface: #0f1117;
-  --surface2: #13161b;
-  --card: #1a1e28;
-  --border: #232838;
+  --bg: #080a0f;
+  --surface: #0d1018;
+  --surface2: #111420;
+  --card: #161b27;
+  --border: #1e2535;
   --accent: #cc2b2b;
-  --accent2: #b52222;
-  --text: #e8eaf0;
-  --muted: #7b8299;
-  --tag-bg: #1e2330;
-  --tag-text: #a0aabf;
-  --highlight: rgba(204,43,43,0.13);
-  --match-bg: rgba(204,43,43,0.08);
+  --accent2: #a82222;
+  --accent-glow: rgba(204,43,43,0.15);
+  --text: #eef0f6;
+  --muted: #6b7590;
+  --tag-bg: #1a1f2e;
+  --tag-text: #8994b0;
+  --highlight: rgba(204,43,43,0.12);
+  --match-bg: rgba(204,43,43,0.07);
   --hi-text: #f08080;
+  --input-bg: #111420;
+  --shadow: 0 4px 24px rgba(0,0,0,0.6);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.8);
+  --radius: 10px;
+  --radius-sm: 7px;
+}
+
+/* ── Light Mode ── */
+body.light-mode {
+  --bg: #f0f4fb;
+  --surface: #ffffff;
+  --surface2: #f7f9fd;
+  --card: #ffffff;
+  --border: #dde3f0;
+  --accent: #1e7fc2;
+  --accent2: #1568a0;
+  --accent-glow: rgba(30,127,194,0.12);
+  --text: #0d1a2e;
+  --muted: #6b7d9a;
+  --tag-bg: #e8edf8;
+  --tag-text: #4a5878;
+  --highlight: rgba(30,127,194,0.08);
+  --match-bg: rgba(30,127,194,0.05);
+  --hi-text: #1568a0;
+  --input-bg: #f7f9fd;
+  --shadow: 0 2px 16px rgba(13,26,46,0.1);
+  --shadow-lg: 0 20px 60px rgba(13,26,46,0.2);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -36,6 +65,13 @@ body {
   min-height: 100vh;
   -webkit-text-size-adjust: 100%;
 }
+
+/* ── Desktop elements hidden by default on mobile ── */
+#desktop-sidebar { display: none; }
+#desktop-main { display: block; }
+#desktop-topbar { display: none; }
+.desktop-stats { display: none; }
+.sb-stats-grid { display: none; }
 
 /* ── Tab Bar ── */
 .tab-bar {
@@ -48,7 +84,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 300;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  box-shadow: none;
 }
 .tab-logo {
   font-family: 'Barlow Condensed', sans-serif;
@@ -117,11 +153,11 @@ body {
 .js-subheader {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 14px 20px 12px;
+  padding: 12px 20px 10px;
   position: sticky;
-  top: 52px;
+  top: 48px;
   z-index: 200;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  box-shadow: none;
 }
 .js-subheader-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .js-title {
@@ -439,11 +475,11 @@ body {
 .crew-subheader {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 14px 20px 12px;
+  padding: 12px 20px 10px;
   position: sticky;
-  top: 52px;
+  top: 48px;
   z-index: 200;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  box-shadow: none;
 }
 .crew-subheader-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
 .crew-sub-title { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text); flex: 1; }
@@ -734,7 +770,7 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
 .pm-item:hover { background:var(--card); color:var(--accent); }
 
 /* ── PM Page layout ── */
-.pm-subheader-bar { top:52px; }
+.pm-subheader-bar { top:48px; }
 .pm-back-row { display:flex; align-items:center; gap:10px; flex:1; }
 .pm-view-title { flex:1; min-width:0; }
 .pm-subtitle { color:var(--muted); font-size:11px; letter-spacing:0.5px; text-transform:uppercase; margin-top:6px; }
@@ -888,11 +924,11 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
    WEATHER PANEL OVERLAY
 ══════════════════════════════════════ */
 .wx-overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.72);
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.55);
   z-index: 600;
   display: flex; align-items: flex-start; justify-content: flex-start;
-  padding-top: 52px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s;
@@ -902,15 +938,18 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
-  border-radius: 0 0 14px 0;
-  width: 100%; max-width: 500px;
-  max-height: calc(100vh - 52px);
+  border-radius: 0 0 10px 0;
+  width: 100%; max-width: 420px;
+  height: 100vh;
+  max-height: 100vh;
   overflow-y: auto;
-  transform: translateY(-14px);
+  transform: translateX(-14px);
   transition: transform 0.22s cubic-bezier(.4,0,.2,1);
-  box-shadow: 6px 6px 40px rgba(0,0,0,0.7);
+  box-shadow: 6px 0 40px rgba(0,0,0,0.5);
+  position: relative;
+  top: 0; left: 0;
 }
-.wx-overlay.open .wx-panel { transform: translateY(0); }
+.wx-overlay.open .wx-panel { transform: translateX(0); }
 .wx-panel::-webkit-scrollbar { width: 4px; }
 .wx-panel::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
 .wx-panel-header {
@@ -1034,7 +1073,7 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
 }
 .wx-safety-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .wx-safety-list li { font-size: 11px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
-.wx-safety-list li::before { content: '▸'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+.wx-safety-list li::before { content: '›'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
 .wx-live-dot { display: inline-block; width: 6px; height: 6px; background: #22c55e; border-radius: 50%; margin-right: 4px; animation: wxblink 1.5s ease-in-out infinite; }
 @keyframes wxblink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 .wx-updated { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 5px; }
@@ -1142,105 +1181,201 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
 
 <style>
 /* ── Login Screen ── */
+/* ════════════════════════════════════════════
+   LOGIN SCREEN — REDESIGNED
+════════════════════════════════════════════ */
 #ysdLoginScreen {
   position: fixed; inset: 0; z-index: 9999;
-  background: #0a0c10;
+  background: var(--bg);
+  display: flex; flex-direction: row;
+  align-items: stretch;
+  font-family: 'Barlow', sans-serif;
+  transition: background 0.3s;
+}
+
+/* Left panel - branding */
+.login-brand-panel {
+  display: none;
+  width: 42%;
+  background: var(--accent);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.login-brand-panel::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  top: -100px; right: -100px;
+}
+.login-brand-panel::after {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  bottom: -80px; left: -60px;
+}
+.login-brand-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 56px; font-weight: 700; color: #fff;
+  letter-spacing: 8px; line-height: 1; z-index: 1;
+}
+.login-brand-tagline {
+  font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.7); margin-top: 8px; z-index: 1;
+}
+.login-brand-bottom { z-index: 1; }
+.login-brand-bottom p {
+  font-size: 12px; color: rgba(255,255,255,0.5);
+  letter-spacing: 1px; line-height: 1.6;
+}
+
+/* Right panel - form */
+.login-form-panel {
+  flex: 1;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  padding: 24px;
-  font-family: 'Barlow', sans-serif;
+  padding: 32px 24px;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Mobile logo (shown when brand panel hidden) */
+.login-mobile-logo {
+  text-align: center; margin-bottom: 28px;
 }
 .login-logo {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 42px; font-weight: 700;
-  color: #cc2b2b; letter-spacing: 6px;
-  margin-bottom: 4px;
+  font-size: 48px; font-weight: 700;
+  color: var(--accent); letter-spacing: 7px; line-height: 1;
 }
 .login-sub {
-  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
-  color: #7b8299; margin-bottom: 32px;
+  font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--muted); margin-top: 4px;
 }
+
+/* Theme toggle on login */
+.login-theme-toggle {
+  position: absolute; top: 16px; right: 16px;
+  display: flex; align-items: center; gap: 8px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
 .login-card {
-  background: #0f1117; border: 1px solid #232838;
-  border-top: 3px solid #cc2b2b;
-  border-radius: 14px; padding: 28px 24px;
-  width: 100%; max-width: 360px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px 26px;
+  width: 100%; max-width: 380px;
+  box-shadow: var(--shadow-lg);
 }
+
+.login-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text);
+  margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
 .login-label {
   font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
-  color: #7b8299; margin-bottom: 8px; font-weight: 600;
+  color: var(--muted); margin-bottom: 8px; font-weight: 600;
 }
 .login-user-select {
   display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;
-  max-height: 180px; overflow-y: auto;
+  max-height: 200px; overflow-y: auto;
 }
+.login-user-select::-webkit-scrollbar { width: 3px; }
+.login-user-select::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
 .login-user-btn {
-  background: #1a1e28; border: 1px solid #232838; border-radius: 8px;
-  padding: 11px 14px; text-align: left; cursor: pointer;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 14px; text-align: left; cursor: pointer;
   display: flex; align-items: center; gap: 10px;
-  transition: border-color 0.15s, background 0.15s;
-  color: #e8eaf0;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  color: var(--text);
+  position: relative; z-index: 5;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.login-user-btn:hover { border-color: #cc2b2b; background: #1e2330; }
-.login-user-btn.selected { border-color: #cc2b2b; background: rgba(204,43,43,0.1); }
+.login-user-btn:hover { border-color: var(--accent); background: var(--highlight); transform: translateX(2px); }
+.login-user-btn.selected { border-color: var(--accent); background: var(--highlight); }
 .login-user-avatar {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: #cc2b2b; display: flex; align-items: center; justify-content: center;
-  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
   color: #fff; flex-shrink: 0;
 }
 .login-user-info { flex: 1; }
-.login-user-name { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
-.login-user-role { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #7b8299; }
+.login-user-name { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; color: var(--text); }
+.login-user-role { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+
 .login-pin-display {
-  display: flex; gap: 8px; justify-content: center;
-  margin-bottom: 16px; min-height: 44px; align-items: center;
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 18px; min-height: 48px; align-items: center;
 }
 .pin-dot {
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid #232838; background: transparent;
-  transition: background 0.15s, border-color 0.15s;
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid var(--border); background: transparent;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
-.pin-dot.filled { background: #cc2b2b; border-color: #cc2b2b; }
+.pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.15); }
 .pin-dot.shake { animation: pinshake 0.35s ease; }
 @keyframes pinshake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
 .login-pin-input {
-  width: 100%; background: #1a1e28; border: 1px solid #232838; border-radius: 8px;
-  padding: 12px 14px; font-size: 18px; letter-spacing: 6px; color: #e8eaf0;
-  text-align: center; margin-bottom: 12px; font-family: 'Barlow Condensed', sans-serif;
-  outline: none; transition: border-color 0.15s;
+  width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px; font-size: 18px;
+  letter-spacing: 8px; color: var(--text); text-align: center;
+  margin-bottom: 14px; font-family: 'Barlow Condensed', sans-serif;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
 }
-.login-pin-input:focus { border-color: #cc2b2b; }
-.login-pin-input.error { border-color: #cc2b2b; animation: pinshake 0.35s ease; }
+.login-pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
 .login-pin-pad {
   display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 8px; margin-bottom: 14px;
+  gap: 8px; margin-bottom: 16px;
 }
 .pin-key {
-  background: #1a1e28; border: 1px solid #232838; border-radius: 9px;
-  padding: 14px 8px; font-family: 'Barlow Condensed', sans-serif;
-  font-size: 20px; font-weight: 700; color: #e8eaf0; cursor: pointer;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 15px 8px; font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 700; color: var(--text); cursor: pointer;
   transition: background 0.12s, border-color 0.12s, transform 0.08s;
   text-align: center; -webkit-tap-highlight-color: transparent;
 }
-.pin-key:active { background: rgba(204,43,43,0.15); border-color: #cc2b2b; transform: scale(0.94); }
-.pin-key.delete { font-size: 16px; color: #7b8299; }
-.pin-key.go { background: #cc2b2b; border-color: #cc2b2b; color: #fff; }
-.pin-key.go:active { background: #b52222; }
+.pin-key:hover { background: var(--highlight); border-color: var(--accent); }
+.pin-key:active { transform: scale(0.93); }
+.pin-key.delete { font-size: 16px; color: var(--muted); }
+.pin-key.go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 14px; letter-spacing: 2px; }
+.pin-key.go:hover { background: var(--accent2); }
+
 .login-remember {
   display: flex; align-items: center; gap: 8px;
-  font-size: 11px; color: #7b8299; cursor: pointer;
-  margin-bottom: 14px;
+  font-size: 11px; color: var(--muted); cursor: pointer; margin-bottom: 14px;
 }
-.login-remember input { accent-color: #cc2b2b; width: 14px; height: 14px; }
+.login-remember input { accent-color: var(--accent); width: 14px; height: 14px; }
 .login-error {
   color: #f08080; font-size: 11px; text-align: center;
   min-height: 16px; margin-bottom: 8px; letter-spacing: 0.5px;
 }
 .login-loading {
-  text-align: center; color: #7b8299; font-size: 11px;
+  text-align: center; color: var(--muted); font-size: 11px;
   letter-spacing: 2px; padding: 12px 0;
+}
+
+@media (min-width: 700px) {
+  .login-brand-panel { display: flex; }
+  .login-mobile-logo { display: none; }
+  .login-form-panel { padding: 40px 48px; }
 }
 
 /* ── Admin Panel ── */
@@ -1474,50 +1609,706 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
   display: none; align-items: center; justify-content: center;
 }
 #msg-tab-badge.show { display: flex; }
+
+/* ════════════════════════════════════════════
+   DESKTOP SIDEBAR LAYOUT (1024px+)
+════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+
+  /* Hide mobile tab bar */
+  .tab-bar { display: none !important; }
+
+  /* Main layout wrapper */
+  body { display: flex; flex-direction: row; min-height: 100vh; overflow: hidden; }
+
+  /* Show desktop elements */
+  #desktop-sidebar {
+    display: flex !important;
+    width: 240px; min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    flex-direction: column;
+    height: 100vh; position: fixed; left: 0; top: 0; z-index: 500;
+    overflow: hidden;
+    touch-action: pan-y;
+    transform: none !important;
+    transition: none !important;
+  }
+  #desktop-main { display: flex !important; flex-direction: column; margin-left: 240px; flex: 1; height: 100vh; overflow: hidden; }
+  #desktop-topbar { display: flex !important; }
+  .sb-stats-grid { display: grid !important; }
+
+  /* Sidebar logo */
+  .sb-logo {
+    padding: 22px 20px 16px;
+    border-bottom: 2px solid var(--accent);
+    display: flex; flex-direction: column; gap: 2px;
+    cursor: pointer;
+  }
+  .sb-logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px; font-weight: 700; color: var(--accent);
+    letter-spacing: 5px; line-height: 1;
+  }
+  .sb-logo-sub {
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+
+  /* Sidebar user info */
+  .sb-user {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sb-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
+    color: #fff; flex-shrink: 0;
+  }
+  .sb-user-name {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 0.5px; color: var(--text);
+  }
+  .sb-user-role { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+  /* Sidebar nav */
+  .sb-nav { flex: 1; padding: 10px 0; overflow-y: auto; overflow-x: hidden; }
+  .sb-section-lbl {
+    font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; padding: 10px 18px 5px;
+  }
+  .sb-nav-btn {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; padding: 11px 18px; background: none; border: none;
+    color: var(--muted); cursor: pointer; text-align: left;
+    font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 500;
+    transition: background 0.12s, color 0.12s; border-left: 3px solid transparent;
+    position: relative;
+  }
+  .sb-nav-btn:hover { background: var(--card); color: var(--text); }
+  .sb-nav-btn.active {
+    background: rgba(204,43,43,0.08); color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .sb-nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .sb-nav-label { flex: 1; }
+  .sb-nav-badge {
+    background: var(--accent); color: #fff; border-radius: 10px;
+    padding: 1px 6px; font-size: 9px; font-weight: 700; display: none;
+  }
+  .sb-nav-badge.show { display: block; }
+
+  /* PM sub-items */
+  .sb-pm-sub { display: none; padding-left: 48px; }
+  .sb-pm-sub.open { display: block; }
+  .sb-pm-item {
+    display: block; width: 100%; padding: 8px 18px 8px 0;
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-family: 'Barlow', sans-serif; font-size: 12px; text-align: left;
+    transition: color 0.12s;
+  }
+  .sb-pm-item:hover { color: var(--text); }
+  .sb-pm-item.active { color: var(--accent); font-weight: 600; }
+
+  /* Sidebar footer */
+  .sb-footer {
+    padding: 14px 18px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sb-weather-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; cursor: pointer; width: 100%;
+    font-family: 'Barlow', sans-serif; font-size: 12px; color: var(--muted);
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .sb-weather-btn:hover { border-color: var(--accent); color: var(--text); }
+  .sb-logout-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; cursor: pointer; width: 100%;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .sb-logout-btn:hover { border-color: var(--accent); color: #f08080; }
+
+  /* ── Main content area ── */
+  #desktop-main {
+    margin-left: 240px;
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+
+  /* Desktop top bar */
+  #desktop-topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0; position: sticky; top: 0; z-index: 100;
+  }
+  .dt-title {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text);
+  }
+  .dt-title span { color: var(--accent); }
+  .dt-search {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; color: var(--text); width: 260px;
+    font-family: 'Barlow', sans-serif; outline: none;
+    transition: border-color 0.15s;
+  }
+  .dt-search:focus { border-color: var(--accent); }
+  .dt-admin-btn {
+    background: rgba(204,43,43,0.1); border: 1px solid rgba(204,43,43,0.3);
+    border-radius: 8px; padding: 7px 14px; cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 11px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); transition: background 0.15s; display: none;
+  }
+  .dt-admin-btn:hover { background: rgba(204,43,43,0.2); }
+  .dt-admin-btn.visible { display: block; }
+
+  /* Pages fill the main area - scroll within fixed topbar */
+  .page { flex: 1; overflow-y: auto; height: 0; min-height: 0; }
+  #page-messages { flex: 1; overflow: hidden; height: 0; min-height: 0; }
+
+  /* Wider content areas on desktop */
+  /* On desktop, subheader doesn't need sticky - page scrolls inside fixed topbar */
+  .js-subheader, .crew-subheader { position: relative; top: auto; z-index: 1; }
+  .js-main { max-width: 100%; padding: 20px 28px; }
+  .crew-main { max-width: 100%; padding: 16px 28px; }
+  .pm-content-wrap { max-width: 100%; padding: 0 28px 40px; }
+  .detail-body { max-width: 100%; padding: 20px 28px 40px; }
+
+  /* Job sites grid on desktop */
+  #jsGrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; }
+
+  /* Crew grid on desktop */
+  #crewList { column-count: 2; column-gap: 16px; }
+  .crew-card { break-inside: avoid; margin-bottom: 10px; }
+}
+
+/* ════════════════════════════════════════════
+   THEME TOGGLE SWITCH
+════════════════════════════════════════════ */
+.theme-toggle-switch {
+  width: 40px; height: 22px; border-radius: 11px;
+  background: var(--border); position: relative; cursor: pointer;
+  transition: background 0.3s; border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.theme-toggle-switch::after {
+  content: ''; position: absolute;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); top: 2px; left: 2px;
+  transition: transform 0.3s, background 0.3s;
+}
+body.light-mode .theme-toggle-switch::after {
+  transform: translateX(18px);
+}
+body.light-mode .theme-toggle-switch {
+  background: var(--accent-glow);
+}
+
+/* Sidebar theme toggle */
+.sb-theme-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 18px; border-bottom: 1px solid var(--border);
+}
+.sb-theme-lbl {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); font-weight: 600;
+}
+
+/* ════════════════════════════════════════════
+   GLOBAL POLISH
+════════════════════════════════════════════ */
+body {
+  font-family: 'Barlow', -apple-system, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; -webkit-text-size-adjust: 100%;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Tab bar polish */
+.tab-bar {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+.tab-btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--muted); border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* Cards polish */
+.js-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.js-card:hover {
+  border-color: var(--accent); transform: translateY(-1px);
+  box-shadow: var(--shadow);
+  background: var(--card);
+}
+
+/* Search inputs */
+input[type="text"], input[type="search"], textarea {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, textarea:focus {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Crew cards */
+.crew-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: border-color 0.15s;
+}
+.crew-card:hover { border-color: var(--accent); }
+
+/* ════════════════════════════════════════════
+   DESKTOP SIDEBAR REDESIGN
+════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  #desktop-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+  }
+
+  .sb-logo {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .sb-logo::after {
+    content: '';
+    position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--accent-glow);
+  }
+  .sb-logo-text {
+    color: var(--accent);
+    text-shadow: 0 0 30px var(--accent-glow);
+  }
+
+  .sb-nav-btn {
+    color: var(--muted);
+    border-radius: 0;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .sb-nav-btn:hover {
+    background: var(--highlight);
+    color: var(--text);
+  }
+  .sb-nav-btn.active {
+    background: var(--highlight);
+    color: var(--text);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sb-weather-btn, .sb-logout-btn {
+    border-radius: var(--radius-sm);
+    transition: all 0.15s;
+  }
+  .sb-weather-btn:hover {
+    background: var(--highlight);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Desktop topbar - fully sticky, no bleed-through */
+  #desktop-topbar {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    flex-shrink: 0;
+  }
+  .dt-title {
+    font-size: 18px;
+    color: var(--text);
+  }
+  .dt-search {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .dt-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    outline: none;
+  }
+  .dt-admin-btn {
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+  }
+
+  /* Stats bar on desktop */
+  .desktop-stats {
+    display: flex; gap: 12px; padding: 14px 28px 0;
+  }
+  .desktop-stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 18px;
+    display: flex; align-items: center; gap: 12px; flex: 1;
+  }
+  .desktop-stat-icon { font-size: 22px; }
+  .desktop-stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px; font-weight: 700; color: var(--text); line-height: 1;
+  }
+  .desktop-stat-lbl {
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-top: 2px;
+  }
+}
+
+
+/* Fix text selection highlight color */
+::selection {
+  background: var(--accent-glow);
+  color: var(--text);
+}
+::-moz-selection {
+  background: var(--accent-glow);
+  color: var(--text);
+}
+
+/* Fix card hover in light mode - no dark box */
+body.light-mode .js-card:hover {
+  background: #f0f6ff;
+  border-color: var(--accent);
+}
+body.light-mode .login-user-btn:hover {
+  background: #e8f0fb;
+  border-color: var(--accent);
+}
+body.light-mode .sb-nav-btn:hover {
+  background: #e8f0fb;
+}
+body.light-mode .sb-nav-btn.active {
+  background: #ddeafb;
+}
+
+/* ── Sidebar Stats 2x2 Grid ── */
+.sb-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--border);
+  flex-shrink: 0;
+}
+.sb-stat-item {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: center;
+}
+.sb-stat-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700; color: var(--text); line-height: 1;
+}
+.sb-stat-lbl {
+  font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-top: 2px;
+}
+
+
+/* ── Weather Zip Search ── */
+.wx-zip-bar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; gap: 8px; align-items: center;
+}
+.wx-zip-input {
+  flex: 1; background: var(--input-bg);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 8px 12px; font-size: 14px; color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  min-width: 0;
+}
+.wx-zip-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.wx-zip-input::placeholder { color: var(--muted); letter-spacing: 1px; }
+.wx-zip-btn {
+  background: var(--accent); border: none; border-radius: var(--radius-sm);
+  padding: 8px 14px; color: #fff; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  transition: background 0.15s; white-space: nowrap; flex-shrink: 0;
+}
+.wx-zip-btn:hover { background: var(--accent2); }
+.wx-zip-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.wx-zip-recents {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 6px 16px 8px; border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.wx-zip-chip {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 10px; font-size: 11px;
+  color: var(--muted); cursor: pointer; font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 1px; transition: all 0.12s;
+}
+.wx-zip-chip:hover { border-color: var(--accent); color: var(--text); }
+.wx-zip-chip.active { border-color: var(--accent); color: var(--accent); background: var(--highlight); }
+.wx-location-name {
+  font-size: 10px; color: var(--muted); letter-spacing: 1px;
+  padding: 4px 16px 0; font-family: 'Barlow Condensed', sans-serif;
+}
+
+/* ── Weather Panel Mobile Improvements ── */
+@media (max-width: 600px) {
+  .wx-panel {
+    max-width: 100% !important;
+    border-radius: 0 0 14px 14px !important;
+  }
+  .wx-zip-input { font-size: 16px; } /* prevent iOS zoom */
+  .wx-hero {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .wx-hilo { display: none; }
+  .wx-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .wx-site-grid { grid-template-columns: 1fr !important; }
+  .wx-fc-row {
+    grid-template-columns: 60px 20px 1fr 32px 32px 36px !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* ── Weather Panel Tablet ── */
+@media (min-width: 601px) and (max-width: 900px) {
+  .wx-panel { max-width: 480px; }
+  .wx-site-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Weather panel on desktop - anchored top left after sidebar ── */
+@media (min-width: 1024px) {
+  .wx-overlay {
+    left: 240px; /* start after sidebar */
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .wx-panel {
+    max-width: 400px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    border-top: 3px solid var(--accent);
+    border-left: none;
+  }
+}
+
+/* ── Weather panel on mobile - full width slide from top ── */
+@media (max-width: 600px) {
+  .wx-overlay {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .wx-panel {
+    max-width: 100%;
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    transform: translateY(-14px);
+  }
+  .wx-overlay.open .wx-panel { transform: translateY(0); }
+}
 </style>
 </head>
 <body>
 
 <!-- ═══════════════════════════════════════════
+     DESKTOP SIDEBAR (visible 1024px+)
+═══════════════════════════════════════════ -->
+<div id="desktop-sidebar">
+
+  <!-- Logo -->
+  <div class="sb-logo" onclick="toggleWeather()">
+    <div class="sb-logo-text">YSD</div>
+    <div class="sb-logo-sub">Young &amp; Sons Drywall</div>
+  </div>
+
+  <!-- User Info -->
+  <div class="sb-user" id="sbUserInfo" style="display:none;">
+    <div class="sb-avatar" id="sbAvatar">J</div>
+    <div>
+      <div class="sb-user-name" id="sbUserName">Jorge Vasquez</div>
+      <div class="sb-user-role" id="sbUserRole">Admin</div>
+    </div>
+  </div>
+
+  <!-- Stats Grid (2x2) -->
+  <div class="sb-stats-grid">
+    <div class="sb-stat-item">
+      <div class="sb-stat-val" id="dstat-sites">69</div>
+      <div class="sb-stat-lbl">Job Sites</div>
+    </div>
+    <div class="sb-stat-item">
+      <div class="sb-stat-val" id="dstat-crew">18</div>
+      <div class="sb-stat-lbl">Crews</div>
+    </div>
+    <div class="sb-stat-item">
+      <div class="sb-stat-val" id="dstat-active">—</div>
+      <div class="sb-stat-lbl">Active Sites</div>
+    </div>
+    <div class="sb-stat-item">
+      <div class="sb-stat-val" id="dstat-weather">—°F</div>
+      <div class="sb-stat-lbl">Houston</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="sb-nav">
+    <div class="sb-section-lbl">Navigation</div>
+
+    <button class="sb-nav-btn active" id="sbnav-sites" onclick="switchTab('sites')">
+      
+      <span class="sb-nav-label">Job Sites</span>
+    </button>
+
+    <button class="sb-nav-btn" id="sbnav-crew" onclick="switchTab('crew')">
+      
+      <span class="sb-nav-label">Crew Directory</span>
+    </button>
+
+    <button class="sb-nav-btn" id="sbnav-pm" onclick="sbTogglePM()">
+      
+      <span class="sb-nav-label">Project Managers</span>
+      <span id="sbPmArrow" style="font-size:10px;margin-left:auto;">▾</span>
+    </button>
+    <div class="sb-pm-sub" id="sbPmSub">
+      <button class="sb-pm-item" onclick="openPM('camilo')">Camilo Osorio</button>
+      <button class="sb-pm-item" onclick="openPM('isabel')">Isabel Salazar</button>
+      <button class="sb-pm-item" onclick="openPM('cesar')">Cesar Corea</button>
+    </div>
+
+    <button class="sb-nav-btn" id="sbnav-messages" onclick="switchTab('messages')" style="display:none;">
+      
+      <span class="sb-nav-label">Messages</span>
+      
+    </button>
+  </nav>
+
+  <!-- Theme Toggle -->
+  <div class="sb-theme-row">
+    <span class="sb-theme-lbl" id="sbThemeLabel">🌙 Dark Mode</span>
+    <div class="theme-toggle-switch" onclick="toggleTheme()" id="sbThemeToggle" title="Toggle theme"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="sb-footer">
+    <button class="sb-weather-btn" onclick="toggleWeather()">
+       Houston Weather
+    </button>
+    <button class="sb-logout-btn" onclick="logout()">
+       &nbsp;Log Out
+    </button>
+  </div>
+
+</div>
+
+<!-- Desktop main wrapper -->
+<div id="desktop-main">
+
+  <!-- Desktop Top Bar -->
+  <div id="desktop-topbar">
+    <div class="dt-title" id="dtTitle"> <span>Job Sites</span></div>
+    <input class="dt-search" id="dtSearch" placeholder=" Search job sites, crew…" oninput="dtGlobalSearch(this.value)" />
+    <button class="dt-admin-btn" id="dtAdminBtn" onclick="openAdminPanel()"> Admin Panel</button>
+  </div>
+
+
+<!-- ═══════════════════════════════════════════
      LOGIN SCREEN
 ═══════════════════════════════════════════ -->
 <div id="ysdLoginScreen" style="display:none;">
-  <div class="login-logo">YSD</div>
-  <div class="login-sub">Young &amp; Sons Drywall · Field Ops</div>
-  <div class="login-card">
-    <div id="loginStepUser">
-      <div class="login-label">Select Your Name</div>
-      <div class="login-user-select" id="loginUserList">
-        <div class="login-loading">⟳ Loading users…</div>
-      </div>
+
+  <!-- Brand panel (desktop) -->
+  <div class="login-brand-panel">
+    <div>
+      <div class="login-brand-logo">YSD</div>
+      <div class="login-brand-tagline">Young &amp; Sons Drywall, L.P.</div>
     </div>
-    <div id="loginStepPin" style="display:none;">
-      <div class="login-label" id="loginPinLabel">Enter PIN for <span id="loginPinName"></span></div>
-      <div class="login-pin-display" id="loginPinDisplay"></div>
-      <input type="password" class="login-pin-input" id="loginPinInput"
-        placeholder="Enter PIN" autocomplete="off"
-        oninput="handlePinInput(this.value)"
-        onkeydown="if(event.key==='Enter')submitLogin()"
-      />
-      <div class="login-pin-pad">
-        <button class="pin-key" onclick="pinPad('1')">1</button>
-        <button class="pin-key" onclick="pinPad('2')">2</button>
-        <button class="pin-key" onclick="pinPad('3')">3</button>
-        <button class="pin-key" onclick="pinPad('4')">4</button>
-        <button class="pin-key" onclick="pinPad('5')">5</button>
-        <button class="pin-key" onclick="pinPad('6')">6</button>
-        <button class="pin-key" onclick="pinPad('7')">7</button>
-        <button class="pin-key" onclick="pinPad('8')">8</button>
-        <button class="pin-key" onclick="pinPad('9')">9</button>
-        <button class="pin-key" onclick="pinPad('back')" style="font-size:13px;">⌫ Back</button>
-        <button class="pin-key" onclick="pinPad('0')">0</button>
-        <button class="pin-key go" onclick="submitLogin()">GO</button>
+    <div class="login-brand-bottom">
+      <p>Field Operations Platform<br>Houston, Texas</p>
+    </div>
+  </div>
+
+  <!-- Form panel -->
+  <div class="login-form-panel">
+
+    <!-- Theme toggle -->
+    <div class="login-theme-toggle">
+      
+      <div class="theme-toggle-switch" onclick="toggleTheme()" id="themeToggle" title="Toggle light/dark mode"></div>
+      <span style="font-size:11px;color:var(--muted);letter-spacing:1px;">🌙</span>
+    </div>
+
+    <!-- Mobile logo -->
+    <div class="login-mobile-logo">
+      <div class="login-logo">YSD</div>
+      <div class="login-sub">Young &amp; Sons Drywall · Field Ops</div>
+    </div>
+
+    <div class="login-card">
+      <div id="loginStepUser">
+        <div class="login-card-title">Sign In</div>
+        <div class="login-label">Select Your Name</div>
+        <div class="login-user-select" id="loginUserList">
+          <div class="login-loading"> Loading users…</div>
+        </div>
       </div>
-      <label class="login-remember">
-        <input type="checkbox" id="rememberMe" checked> Remember me on this device
-      </label>
-      <div class="login-error" id="loginError"></div>
-      <button onclick="backToUserSelect()" style="width:100%;background:none;border:1px solid #232838;border-radius:7px;padding:9px;color:#7b8299;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:'Barlow Condensed',sans-serif;">← Back</button>
+      <div id="loginStepPin" style="display:none;">
+        <div class="login-card-title">Enter PIN — <span id="loginPinName" style="color:var(--accent);"></span></div>
+        <div class="login-pin-display" id="loginPinDisplay"></div>
+        <input type="password" class="login-pin-input" id="loginPinInput"
+          placeholder="· · · · · ·" autocomplete="off"
+          oninput="handlePinInput(this.value)"
+          onkeydown="if(event.key==='Enter')submitLogin()"
+        />
+        <div class="login-pin-pad">
+          <button class="pin-key" onclick="pinPad('1')">1</button>
+          <button class="pin-key" onclick="pinPad('2')">2</button>
+          <button class="pin-key" onclick="pinPad('3')">3</button>
+          <button class="pin-key" onclick="pinPad('4')">4</button>
+          <button class="pin-key" onclick="pinPad('5')">5</button>
+          <button class="pin-key" onclick="pinPad('6')">6</button>
+          <button class="pin-key" onclick="pinPad('7')">7</button>
+          <button class="pin-key" onclick="pinPad('8')">8</button>
+          <button class="pin-key" onclick="pinPad('9')">9</button>
+          <button class="pin-key delete" onclick="pinPad('back')">⌫</button>
+          <button class="pin-key" onclick="pinPad('0')">0</button>
+          <button class="pin-key go" onclick="submitLogin()">ENTER</button>
+        </div>
+        <label class="login-remember">
+          <input type="checkbox" id="rememberMe" checked> Remember me on this device
+        </label>
+        <div class="login-error" id="loginError"></div>
+        <button onclick="backToUserSelect()" style="width:100%;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:'Barlow Condensed',sans-serif;transition:border-color 0.15s,color 0.15s;">← Back</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1528,13 +2319,13 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
 <div id="adminPanel">
   <div class="admin-card">
     <div class="admin-header">
-      <div class="admin-title">⚙️ <span>Admin</span> Panel</div>
+      <div class="admin-title"> <span>Admin</span> Panel</div>
       <button class="admin-close" onclick="closeAdminPanel()">✕</button>
     </div>
 
     <div class="admin-section-lbl">Current Users</div>
     <div class="admin-user-list" id="adminUserList">
-      <div class="login-loading">⟳ Loading…</div>
+      <div class="login-loading"> Loading…</div>
     </div>
 
     <div class="admin-section-lbl">Add New User</div>
@@ -1559,19 +2350,19 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
 <!-- Tab Bar -->
 <div class="tab-bar">
   <button class="tab-logo" onclick="toggleWeather()" aria-label="Houston Weather"><span>YSD</span><span class="wx-tooltip">☁ Houston Weather</span></button>
-  <button class="admin-tab-btn" id="adminTabBtn" onclick="openAdminPanel()" title="Admin Panel">⚙️</button>
+  <button class="admin-tab-btn" id="adminTabBtn" onclick="openAdminPanel()" title="Admin Panel"></button>
   <button class="tab-btn active" id="tab-sites" onclick="switchTab('sites')">Job Sites</button>
   <button class="tab-btn" id="tab-crew" onclick="switchTab('crew')">Crew Directory</button>
   <div class="pm-tab-wrap" id="pmTabWrap">
     <button class="tab-btn" id="tab-pm" onclick="togglePMDropdown(event)">Project Managers <span class="pm-arrow" id="pmArrow">▾</span></button>
     <div class="pm-dropdown" id="pmDropdown">
-      <button class="pm-item" onclick="openPM('camilo', event)">Camilo</button>
+      <button class="pm-item" onclick="openPM('camilo', event)">Camilo Osorio</button>
       <button class="pm-item" onclick="openPM('isabel', event)">Isabel</button>
-      <button class="pm-item" onclick="openPM('cesar', event)">Cesar</button>
+      <button class="pm-item" onclick="openPM('cesar', event)">Cesar Corea</button>
     </div>
   </div>
-  <button class="tab-btn" id="tab-messages" onclick="switchTab('messages')">💬 Messages<span id="msg-tab-badge"></span></button>
-  <button onclick="logout()" title="Log Out" style="background:none;border:none;cursor:pointer;padding:0 10px;color:#7b8299;font-size:13px;margin-left:auto;display:flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;font-size:11px;white-space:nowrap;" id="logoutBtn">⏻</button>
+  <button class="tab-btn" id="tab-messages" onclick="switchTab('messages')"> Messages</button>
+  <button onclick="logout()" title="Log Out" style="background:none;border:none;cursor:pointer;padding:0 10px;color:#7b8299;font-size:13px;margin-left:auto;display:flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;font-size:11px;white-space:nowrap;" id="logoutBtn"></button>
 </div>
 
 <!-- ══════════════════════════════════════════════════
@@ -1661,14 +2452,14 @@ mark { background: transparent; color: var(--accent); font-weight: 600; }
       </div>
       <div class="worker-popout-body">
         <div class="worker-info-row">
-          <div class="worker-info-icon">📞</div>
+          <div class="worker-info-icon"></div>
           <div class="worker-info-detail">
             <div class="wlabel">Phone</div>
             <div class="wvalue" id="wpPhone">—</div>
           </div>
         </div>
         <div class="worker-info-row">
-          <div class="worker-info-icon">👷</div>
+          <div class="worker-info-icon"></div>
           <div class="worker-info-detail">
             <div class="wlabel">Subcontractor</div>
             <div class="wvalue" id="wpCrewFull">—</div>
@@ -1983,7 +2774,7 @@ function jsRender() {
   document.getElementById('jsCountTotal').textContent = jsLocations.length;
 
   if (!filtered.length) {
-    document.getElementById('jsGrid').innerHTML = `<div class="js-no-results"><div class="icon">🔍</div><h3>No results found</h3><p>Try a different search term.</p></div>`;
+    document.getElementById('jsGrid').innerHTML = `<div class="js-no-results"><div class="icon"></div><h3>No results found</h3><p>Try a different search term.</p></div>`;
     return;
   }
 
@@ -2031,15 +2822,15 @@ function renderDetailBody(l) {
     </div>`;
   } else if (isVague) {
     mapHtml = `<div class="detail-map-wrap">
-      <div class="map-no-address"><div class="map-icon">📍</div><span>Address too vague for map preview</span></div>
+      <div class="map-no-address"><div class="map-icon"></div><span>Address too vague for map preview</span></div>
     </div>`;
   } else if (isPhone) {
     mapHtml = `<div class="detail-map-wrap">
-      <div class="map-no-address"><div class="map-icon">📞</div><span>Phone number — no map available</span></div>
+      <div class="map-no-address"><div class="map-icon"></div><span>Phone number — no map available</span></div>
     </div>`;
   } else {
     mapHtml = `<div class="detail-map-wrap">
-      <div class="map-no-address"><div class="map-icon">📍</div><span>No address on record</span></div>
+      <div class="map-no-address"><div class="map-icon"></div><span>No address on record</span></div>
     </div>`;
   }
 
@@ -2690,15 +3481,15 @@ function pmSaveAddJob() {
 // ════════════════════════════════════════════════════════════════════
 var SH_DEFAULT = {
   site: [
-    {id:1, icon:'👷', name:'Jorge Vasquez',  role:'Safety Officer / Competent Person', phone:'832-807-0449', phone2:'', email:'', address:'', notes:''},
-    {id:2, icon:'🦺', name:'Miguel Garibay', role:'Foreman On Site',                  phone:'832-660-6282', phone2:'', email:'', address:'', notes:''},
-    {id:3, icon:'📋', name:'Isabel Salazar', role:'Project Manager',                  phone:'832-983-4027', phone2:'', email:'', address:'', notes:''}
+    {id:1, icon:'', name:'Jorge Vasquez',  role:'Safety Officer / Competent Person', phone:'832-807-0449', phone2:'', email:'', address:'', notes:''},
+    {id:2, icon:'', name:'Miguel Garibay', role:'Foreman On Site',                  phone:'832-660-6282', phone2:'', email:'', address:'', notes:''},
+    {id:3, icon:'', name:'Isabel Salazar', role:'Project Manager',                  phone:'832-983-4027', phone2:'', email:'', address:'', notes:''}
   ],
   emergency: [
-    {id:4, icon:'🚨', name:'Emergency Dispatch', role:'Police \u00b7 Fire \u00b7 EMS', phone:'911', phone2:'', email:'', address:'', notes:'', is911:true}
+    {id:4, icon:'', name:'Emergency Dispatch', role:'Police \u00b7 Fire \u00b7 EMS', phone:'911', phone2:'', email:'', address:'', notes:'', is911:true}
   ],
   medical: [
-    {id:5, icon:'🏥', name:'Deer Park Clinic', role:'OccuCare Health Center', phone:'', phone2:'', email:'', address:'321 W San Augustine St, Deer Park, TX 77536', notes:''}
+    {id:5, icon:'', name:'Deer Park Clinic', role:'OccuCare Health Center', phone:'', phone2:'', email:'', address:'321 W San Augustine St, Deer Park, TX 77536', notes:''}
   ]
 };
 
@@ -2897,10 +3688,10 @@ function shSaveAdd() {
   var phone = document.getElementById('shAPhone').value.trim();
   var sec   = document.getElementById('shASection').value;
   if (!name || !role || !phone) { alert('Name, Role, and Phone are required.'); return; }
-  var icons = {site:'👤', emergency:'🚨', medical:'🏥'};
+  var icons = {site:'', emergency:'', medical:''};
   shDB[sec].push({
     id: shNextId++,
-    icon: icons[sec] || '👤',
+    icon: icons[sec] || '',
     name: name, role: role, phone: phone,
     phone2:  document.getElementById('shAPhone2').value.trim(),
     email:   document.getElementById('shAEmail').value.trim(),
@@ -2965,13 +3756,13 @@ document.addEventListener('keydown', function(e) {
 
 /* ── Weather helpers ── */
 const WX_ICONS = {
-  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',
-  45:'🌫️',48:'🌫️',
-  51:'🌦️',53:'🌦️',55:'🌧️',
-  61:'🌧️',63:'🌧️',65:'🌧️',
-  71:'🌨️',73:'🌨️',75:'❄️',
-  80:'🌦️',81:'🌦️',82:'🌧️',
-  95:'⛈️',96:'⛈️',99:'⛈️'
+  0:'',1:'',2:'',3:'',
+  45:'',48:'',
+  51:'',53:'',55:'',
+  61:'',63:'',65:'',
+  71:'',73:'',75:'',
+  80:'',81:'',82:'',
+  95:'',96:'',99:''
 };
 const WX_DESC = {
   0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
@@ -2985,7 +3776,7 @@ const WX_DESC = {
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-function wxIcon(code) { return WX_ICONS[code] || '🌡️'; }
+function wxIcon(code) { return WX_ICONS[code] || ''; }
 function wxDesc(code) { return WX_DESC[code] || 'Unknown'; }
 function fahr(c) { return Math.round(c * 9/5 + 32); }
 
@@ -3024,16 +3815,23 @@ function safetyCallouts(tempF, hi, windMph, precipProb, uvIndex) {
   return tips;
 }
 
-async function fetchWeather() {
+// Weather location state
+let _wxLat = 29.7604, _wxLon = -95.3698, _wxLocationName = 'Houston, TX';
+
+async function fetchWeather(lat, lon, locationName) {
+  if (lat !== undefined) { _wxLat = lat; _wxLon = lon; _wxLocationName = locationName || 'Custom Location'; }
+
   const body = document.getElementById('wxBody');
   const footer = document.getElementById('wxFooter');
   const btn = document.getElementById('wxRefreshBtn');
+  const locLabel = document.getElementById('wxLocationLabel');
+  if (locLabel) locLabel.textContent = _wxLocationName;
 
-  body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">⟳ LOADING WEATHER…</div>';
+  body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">Loading weather…</div>';
   if (btn) { btn.disabled = true; btn.style.opacity = '0.4'; }
 
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=29.7604&longitude=-95.3698'
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + _wxLat + '&longitude=' + _wxLon
       + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,visibility,uv_index,precipitation_probability'
       + '&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max'
@@ -3175,7 +3973,7 @@ async function fetchWeather() {
         <div>
           <div class="wx-temp">${tempF}<sup>°F</sup></div>
           <div class="wx-feels">Feels like ${feelsF}°F &nbsp;·&nbsp; Heat index ${hi}°F</div>
-          <div class="wx-updated"><span class="wx-live-dot"></span>${updatedStr}</div>
+          <div class="wx-updated">${updatedStr}</div>
         </div>
         <div class="wx-cond">
           <div class="wx-cond-icon">${wxIcon(code)}</div>
@@ -3190,16 +3988,16 @@ async function fetchWeather() {
       </div>
 
       <div class="wx-stats">
-        <div class="wx-stat"><div class="wx-stat-icon">💧</div><div class="wx-stat-lbl">Humidity</div><div class="wx-stat-val">${rh}%</div><div class="wx-stat-sub">Dew pt ${Math.round(tempF - (100 - rh) / 5)}°F</div></div>
-        <div class="wx-stat"><div class="wx-stat-icon">💨</div><div class="wx-stat-lbl">Wind</div><div class="wx-stat-val">${windMph}mph</div><div class="wx-stat-sub">${wdir} · gust ${gustMph}</div></div>
-        <div class="wx-stat"><div class="wx-stat-icon">👁️</div><div class="wx-stat-lbl">Visibility</div><div class="wx-stat-val">${visMi} mi</div><div class="wx-stat-sub">${parseInt(visMi) >= 7 ? 'Good' : parseInt(visMi) >= 3 ? 'Moderate' : 'Poor'}</div></div>
-        <div class="wx-stat"><div class="wx-stat-icon">🌡️</div><div class="wx-stat-lbl">Pressure</div><div class="wx-stat-val">${pres}</div><div class="wx-stat-sub">in Hg</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon"></div><div class="wx-stat-lbl">Humidity</div><div class="wx-stat-val">${rh}%</div><div class="wx-stat-sub">Dew pt ${Math.round(tempF - (100 - rh) / 5)}°F</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon"></div><div class="wx-stat-lbl">Wind</div><div class="wx-stat-val">${windMph}mph</div><div class="wx-stat-sub">${wdir} · gust ${gustMph}</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon"></div><div class="wx-stat-lbl">Visibility</div><div class="wx-stat-val">${visMi} mi</div><div class="wx-stat-sub">${parseInt(visMi) >= 7 ? 'Good' : parseInt(visMi) >= 3 ? 'Moderate' : 'Poor'}</div></div>
+        <div class="wx-stat"><div class="wx-stat-icon"></div><div class="wx-stat-lbl">Pressure</div><div class="wx-stat-val">${pres}</div><div class="wx-stat-sub">in Hg</div></div>
       </div>
 
       <div class="wx-section-lbl">On-Site Conditions</div>
       <div class="wx-site-grid">
         <div class="wx-site-card">
-          <div class="wx-site-icon">☀️</div>
+          <div class="wx-site-icon"></div>
           <div>
             <div class="wx-site-title">UV Index</div>
             <div class="wx-site-val">${uvLabel}</div>
@@ -3208,7 +4006,7 @@ async function fetchWeather() {
           </div>
         </div>
         <div class="wx-site-card">
-          <div class="wx-site-icon">💨</div>
+          <div class="wx-site-icon"></div>
           <div>
             <div class="wx-site-title">Crane / Lift Risk</div>
             <div class="wx-site-val">${craneLabel}</div>
@@ -3217,7 +4015,7 @@ async function fetchWeather() {
           </div>
         </div>
         <div class="wx-site-card">
-          <div class="wx-site-icon">🌧️</div>
+          <div class="wx-site-icon"></div>
           <div>
             <div class="wx-site-title">Rain / Lightning</div>
             <div class="wx-site-val">${rainLabel}</div>
@@ -3226,7 +4024,7 @@ async function fetchWeather() {
           </div>
         </div>
         <div class="wx-site-card">
-          <div class="wx-site-icon">🥵</div>
+          <div class="wx-site-icon"></div>
           <div>
             <div class="wx-site-title">Heat Stress</div>
             <div class="wx-site-val">${heatLabel}</div>
@@ -3235,7 +4033,7 @@ async function fetchWeather() {
           </div>
         </div>
         <div class="wx-site-card">
-          <div class="wx-site-icon">👷</div>
+          <div class="wx-site-icon"></div>
           <div>
             <div class="wx-site-title">Site Status</div>
             <div class="wx-site-val">${precip >= 60 || gustMph >= 30 || hi >= 103 ? 'Suspend / Shelter' : precip >= 30 || windMph >= 20 || hi >= 91 ? 'Proceed w/ Care' : 'Clear to Work'}</div>
@@ -3250,7 +4048,7 @@ async function fetchWeather() {
 
       <div class="wx-section-lbl">5-Day Outlook</div>
       <div class="wx-forecast">
-        <div class="wx-fc-row wx-fc-head"><span>Day</span><span></span><span>Conditions</span><span style="text-align:right">Hi</span><span style="text-align:right">Lo</span><span style="text-align:right">Rain</span></div>
+        <div class="wx-fc-row wx-fc-head"><span>Day</span><span>Conditions</span><span style="text-align:right">Hi</span><span style="text-align:right">Lo</span><span style="text-align:right">Rain</span></div>
         <div class="wx-fc-row wx-today">
           <div class="wx-fc-day">${DAYS[now.getDay()]}<small>${MONTHS[now.getMonth()]} ${now.getDate()} · Today</small></div>
           <div class="wx-fc-icon">${wxIcon(d.daily.weather_code[0])}</div>
@@ -3264,20 +4062,20 @@ async function fetchWeather() {
 
       <div class="wx-section-lbl">Daylight</div>
       <div class="wx-daylight">
-        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunrise</div><div class="wx-sun-icon">🌅</div><div class="wx-sun-time">${fmtTime(srDate)}</div></div>
+        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunrise</div><div class="wx-sun-icon"></div><div class="wx-sun-time">${fmtTime(srDate)}</div></div>
         <div class="wx-sun-div"></div>
-        <div class="wx-day-center"><div class="wx-sun-icon">☀️</div><div class="wx-day-val">${dlH}h ${dlM}m</div><div class="wx-day-lbl">Daylight Today</div></div>
+        <div class="wx-day-center"><div class="wx-sun-icon"></div><div class="wx-day-val">${dlH}h ${dlM}m</div><div class="wx-day-lbl">Daylight Today</div></div>
         <div class="wx-sun-div"></div>
-        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunset</div><div class="wx-sun-icon">🌇</div><div class="wx-sun-time">${fmtTime(ssDate)}</div></div>
+        <div class="wx-sun-item"><div class="wx-sun-lbl">Sunset</div><div class="wx-sun-icon"></div><div class="wx-sun-time">${fmtTime(ssDate)}</div></div>
       </div>
 
       <div class="wx-safety">
-        <div class="wx-safety-title">⛑️ Field Safety Reminders</div>
+        <div class="wx-safety-title"> Field Safety Reminders</div>
         <ul class="wx-safety-list">${safetyHTML}</ul>
       </div>
     `;
 
-    if (footer) footer.textContent = 'Open-Meteo · Houston, TX · Updated ' + updatedStr + ' · YSD Field Ops';
+    if (footer) footer.textContent = 'Open-Meteo · ' + _wxLocationName + ' · Updated ' + updatedStr + ' · YSD Field Ops';
   } catch(err) {
     body.innerHTML = `<div style="padding:30px 16px;text-align:center;">
       <div style="font-size:32px;margin-bottom:10px;">⚠️</div>
@@ -3314,7 +4112,7 @@ function hideLoginScreen() {
 
 async function loadLoginUsers() {
   const list = document.getElementById('loginUserList');
-  list.innerHTML = '<div class="login-loading">⟳ Loading users…</div>';
+  list.innerHTML = '<div class="login-loading"> Loading users…</div>';
   try {
     const db = window._ysdDB;
     if (!db) { setTimeout(loadLoginUsers, 500); return; }
@@ -3335,7 +4133,7 @@ async function loadLoginUsers() {
         <div class="login-user-avatar">${u.name.charAt(0).toUpperCase()}</div>
         <div class="login-user-info">
           <div class="login-user-name">${u.name}</div>
-          <div class="login-user-role">${u.role === 'admin' ? '⭐ Admin' : 'Field User'}</div>
+          <div class="login-user-role">${u.role === 'admin' ? ' Admin' : 'Field User'}</div>
         </div>
       </button>`).join('');
   } catch(e) {
@@ -3493,7 +4291,7 @@ function closeAdminPanel() {
 
 async function loadAdminUsers() {
   const list = document.getElementById('adminUserList');
-  list.innerHTML = '<div class="login-loading">⟳ Loading…</div>';
+  list.innerHTML = '<div class="login-loading"> Loading…</div>';
   try {
     const db = window._ysdDB;
     const snap = await window._fsGetDocs(window._fsColl(db, 'users'));
@@ -3515,7 +4313,7 @@ async function loadAdminUsers() {
         <div class="admin-user-row-header">
           <div>
             <div class="admin-user-row-name">${u.name}</div>
-            <div class="admin-user-row-role">${isAdmin ? '⭐ Admin' : 'Field User'}</div>
+            <div class="admin-user-row-role">${isAdmin ? ' Admin' : 'Field User'}</div>
           </div>
           <div style="font-size:10px;color:#7b8299;letter-spacing:1px;">PIN: ${isAdmin ? '••••••••' : u.pin}</div>
         </div>
@@ -3647,7 +4445,7 @@ function switchMsgTab(tab) {
   document.getElementById('dmUserList').style.display = tab === 'dm' ? 'block' : 'none';
 
   if (tab === 'announce') {
-    document.getElementById('msgChatTitle').textContent = '📢 Announcements';
+    document.getElementById('msgChatTitle').textContent = ' Announcements';
     document.getElementById('msgChatSub').textContent = 'Admin posts only · Read by all';
     const isAdmin = window._ysdCurrentUser && window._ysdCurrentUser.role === 'admin';
     document.getElementById('msgInputBar').style.display = isAdmin ? 'flex' : 'none';
@@ -3655,14 +4453,14 @@ function switchMsgTab(tab) {
     document.getElementById('badge-announce').classList.remove('show');
     msgListenChannel('announce');
   } else if (tab === 'group') {
-    document.getElementById('msgChatTitle').textContent = '👥 Group Chat';
+    document.getElementById('msgChatTitle').textContent = ' Group Chat';
     document.getElementById('msgChatSub').textContent = 'Everyone in the crew';
     document.getElementById('msgInputBar').style.display = 'flex';
     msgSetLastSeen('group');
     document.getElementById('badge-group').classList.remove('show');
     msgListenChannel('group');
   } else if (tab === 'dm') {
-    document.getElementById('msgChatTitle').textContent = '💬 Direct Messages';
+    document.getElementById('msgChatTitle').textContent = ' Direct Messages';
     document.getElementById('msgChatSub').textContent = 'Select a person to chat';
     document.getElementById('msgInputBar').style.display = 'none';
     document.getElementById('msgMessages').innerHTML = '<div class="msg-empty">👆 Select someone above to start a conversation</div>';
@@ -3686,7 +4484,7 @@ async function msgListenChannel(channelKey) {
   // Unsubscribe previous listener
   if (_msgUnsubscribe) { _msgUnsubscribe(); _msgUnsubscribe = null; }
 
-  document.getElementById('msgMessages').innerHTML = '<div class="msg-loading">⟳ LOADING…</div>';
+  document.getElementById('msgMessages').innerHTML = '<div class="msg-loading"> LOADING…</div>';
 
   // Wait for messaging helpers to be ready
   let attempts = 0;
@@ -3779,7 +4577,7 @@ function msgRenderMessages(msgs, channelKey) {
     const time = new Date(m.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const dateStr = new Date(m.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const deleteBtn = isAdmin
-      ? `<button class="msg-delete-btn" onclick="deleteMessage('${channelKey}','${m.id}')" title="Delete">🗑</button>`
+      ? `<button class="msg-delete-btn" onclick="deleteMessage('${channelKey}','${m.id}')" title="Delete"></button>`
       : '';
     const senderLabel = !isMine || isAnn ? `<div class="msg-sender">${msgEsc(m.senderName)}</div>` : '';
     return `<div class="msg-bubble-wrap ${wrapClass}">
@@ -3800,7 +4598,7 @@ async function msgLoadDMList() {
   const db = await waitForDB();
   if (!db) return;
   const list = document.getElementById('dmUserList');
-  list.innerHTML = '<div class="msg-loading" style="padding:12px 16px;">⟳ Loading…</div>';
+  list.innerHTML = '<div class="msg-loading" style="padding:12px 16px;"> Loading…</div>';
 
   try {
     const snap = await window._fsGetDocs(window._fsColl(db, 'users'));
@@ -3836,7 +4634,7 @@ function openDM(user) {
   document.querySelectorAll('.dm-item').forEach(i => i.classList.remove('active'));
   const el = document.getElementById('dmitem-' + user.id);
   if (el) el.classList.add('active');
-  document.getElementById('msgChatTitle').textContent = '💬 ' + user.name;
+  document.getElementById('msgChatTitle').textContent = ' ' + user.name;
   document.getElementById('msgChatSub').textContent = 'Private conversation';
   document.getElementById('msgInputBar').style.display = 'flex';
   document.getElementById('msgInput').focus();
@@ -3850,6 +4648,317 @@ function onEnterMessages() {
   switchMsgTab(_msgTab);
 }
 
+
+/* ════════════════════════════════════════════
+   DESKTOP SIDEBAR JS
+════════════════════════════════════════════ */
+function sbUpdateNav(tab) {
+  // Update sidebar active state
+  document.querySelectorAll('.sb-nav-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('sbnav-' + tab);
+  if (btn) btn.classList.add('active');
+
+  // Update desktop topbar title
+  const titles = {
+    sites: ' Job Sites', crew: ' Crew Directory',
+    pm: ' Project Managers', messages: ' Messages'
+  };
+  const titleEl = document.getElementById('dtTitle');
+  if (titleEl && titles[tab]) {
+    const parts = titles[tab].split(' ');
+    const icon = parts[0];
+    const rest = parts.slice(1).join(' ');
+    titleEl.innerHTML = icon + ' <span>' + rest + '</span>';
+  }
+}
+
+function sbTogglePM() {
+  const sub = document.getElementById('sbPmSub');
+  const arrow = document.getElementById('sbPmArrow');
+  const isOpen = sub.classList.contains('open');
+  sub.classList.toggle('open', !isOpen);
+  arrow.textContent = isOpen ? '▾' : '▴';
+  document.getElementById('sbnav-pm').classList.toggle('active', !isOpen);
+}
+
+function sbUpdateUser(user) {
+  if (!user) return;
+  const info = document.getElementById('sbUserInfo');
+  const avatar = document.getElementById('sbAvatar');
+  const name = document.getElementById('sbUserName');
+  const role = document.getElementById('sbUserRole');
+  if (info) info.style.display = 'flex';
+  if (avatar) avatar.textContent = user.name.charAt(0).toUpperCase();
+  if (name) name.textContent = user.name;
+  if (role) role.textContent = user.role === 'admin' ? ' Admin' : 'Field User';
+
+  // Show admin button on desktop topbar
+  const adminBtn = document.getElementById('dtAdminBtn');
+  if (adminBtn) adminBtn.classList.toggle('visible', user.role === 'admin');
+
+  // Show messages in sidebar if permitted
+  const showMsg = user.role === 'admin' || (user.tabs && (user.tabs.groupchat || user.tabs.dm));
+  const sbMsg = document.getElementById('sbnav-messages');
+  if (sbMsg) sbMsg.style.display = showMsg ? '' : 'none';
+
+  // Show/hide sidebar nav items based on permissions
+  const tabs = user.tabs || {};
+  const navMap = { sites: 'sbnav-sites', crew: 'sbnav-crew', pm: 'sbnav-pm' };
+  Object.entries(navMap).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (user.role === 'admin' || tabs[key]) ? '' : 'none';
+    // Also hide PM sub if PM is hidden
+    if (key === 'pm') {
+      const sub = document.getElementById('sbPmSub');
+      if (sub) sub.style.display = (user.role === 'admin' || tabs[key]) ? '' : 'none';
+    }
+  });
+}
+
+function dtGlobalSearch(val) {
+  // Sync with existing search boxes
+  const q = val.trim().toLowerCase();
+  const jsSearch = document.getElementById('jsSearch');
+  const crewSearch = document.getElementById('crewSearch');
+  if (jsSearch && currentTab === 'sites') {
+    jsSearch.value = val;
+    jsRender();
+  }
+  if (crewSearch && currentTab === 'crew') {
+    crewSearch.value = val;
+    crewRender();
+  }
+}
+
+// Hook into switchTab to update sidebar
+const _origSwitchTab = switchTab;
+switchTab = function(tab) {
+  _origSwitchTab(tab);
+  sbUpdateNav(tab);
+  // Clear desktop search on tab change
+  const dtS = document.getElementById('dtSearch');
+  if (dtS) dtS.value = '';
+};
+
+// Hook into applyUserSession to update sidebar user info
+const _origApplySession = applyUserSession;
+applyUserSession = function(user) {
+  _origApplySession(user);
+  sbUpdateUser(user);
+};
+
+// Hook into openPM to update sidebar
+const _origOpenPM = openPM;
+openPM = function(pm, e) {
+  _origOpenPM(pm, e);
+  sbUpdateNav('pm');
+  // Highlight active PM in sidebar
+  document.querySelectorAll('.sb-pm-item').forEach(b => b.classList.remove('active'));
+  const items = document.querySelectorAll('.sb-pm-item');
+  items.forEach(b => {
+    if (b.textContent.toLowerCase().includes(pm)) b.classList.add('active');
+  });
+  // Update topbar title
+  const titleEl = document.getElementById('dtTitle');
+  const pmNames = { camilo: 'Camilo Osorio', isabel: 'Isabel Salazar', cesar: 'Cesar Corea' };
+  if (titleEl && pmNames[pm]) {
+    titleEl.innerHTML = ' <span>' + pmNames[pm] + '</span>';
+  }
+  // Open PM sub in sidebar
+  document.getElementById('sbPmSub').classList.add('open');
+  document.getElementById('sbPmArrow').textContent = '▴';
+};
+
+
+/* ════════════════════════════════════════════
+   THEME SYSTEM
+════════════════════════════════════════════ */
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  localStorage.setItem('ysd_theme', isLight ? 'light' : 'dark');
+  updateThemeUI(isLight);
+}
+
+function updateThemeUI(isLight) {
+  const label = document.getElementById('sbThemeLabel');
+  if (label) label.textContent = isLight ? ' Light Mode' : '🌙 Dark Mode';
+}
+
+function applyStoredTheme() {
+  const saved = localStorage.getItem('ysd_theme');
+  if (saved === 'light') {
+    document.body.classList.add('light-mode');
+    updateThemeUI(true);
+  }
+}
+
+// Apply theme immediately
+applyStoredTheme();
+
+/* ── Desktop Stats Updater ── */
+function updateDesktopStats() {
+  // Sites count
+  const sitesEl = document.getElementById('dstat-sites');
+  if (sitesEl && jsLocations) sitesEl.textContent = jsLocations.length;
+
+  // Crew count
+  const crewEl = document.getElementById('dstat-crew');
+  if (crewEl && crews) crewEl.textContent = crews.length;
+
+  // Active sites
+  const activeEl = document.getElementById('dstat-active');
+  if (activeEl && jsLocations) {
+    const active = jsLocations.filter(l => l.status === 'Active' || !l.status).length;
+    activeEl.textContent = active;
+  }
+}
+
+// Update stats when data loads
+const _origJsRender = typeof jsRender === 'function' ? jsRender : null;
+if (_origJsRender) {
+  jsRender = function() {
+    _origJsRender();
+    updateDesktopStats();
+  };
+}
+
+// Live weather temp in stats bar
+async function updateWeatherStat() {
+  try {
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=29.7604&longitude=-95.3698&current=temperature_2m&temperature_unit=celsius&timezone=America%2FChicago');
+    const d = await res.json();
+    const tempF = Math.round(d.current.temperature_2m * 9/5 + 32);
+    const el = document.getElementById('dstat-weather');
+    if (el) el.textContent = tempF + '°F';
+  } catch(e) {}
+}
+setTimeout(updateWeatherStat, 2000);
+
+
+/* ════════════════════════════════════════════
+   WEATHER ZIP CODE SEARCH
+════════════════════════════════════════════ */
+const WX_RECENT_KEY = 'ysd_wx_recent_zips';
+const WX_DEFAULT_ZIP = { zip: '77044', name: 'Houston, TX (77044)', lat: 29.7604, lon: -95.3698 };
+
+function wxGetRecentZips() {
+  try { return JSON.parse(localStorage.getItem(WX_RECENT_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+function wxSaveRecentZip(entry) {
+  let recents = wxGetRecentZips().filter(r => r.zip !== entry.zip);
+  recents.unshift(entry);
+  recents = recents.slice(0, 5); // keep last 5
+  try { localStorage.setItem(WX_RECENT_KEY, JSON.stringify(recents)); } catch(e) {}
+}
+
+function wxRenderRecentZips() {
+  const recents = wxGetRecentZips();
+  const el = document.getElementById('wxZipRecents');
+  if (!el) return;
+  if (!recents.length) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  el.innerHTML = '<span style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);align-self:center;flex-shrink:0;">Recent:</span> ' +
+    recents.map(r =>
+      `<span class="wx-zip-chip${r.lat === _wxLat ? ' active' : ''}" onclick="wxLoadZip('${r.zip}','${r.name}',${r.lat},${r.lon})">${r.zip} · ${r.name.split(',')[0]}</span>`
+    ).join('');
+}
+
+function wxLoadZip(zip, name, lat, lon) {
+  const entry = { zip, name, lat, lon };
+  wxSaveRecentZip(entry);
+  wxRenderRecentZips();
+  fetchWeather(lat, lon, name);
+  // Clear input
+  const input = document.getElementById('wxZipInput');
+  if (input) input.value = '';
+}
+
+async function searchWeatherByZip() {
+  const input = document.getElementById('wxZipInput');
+  const btn = document.getElementById('wxZipBtn');
+  const zip = input ? input.value.trim() : '';
+
+  if (!zip || zip.length < 5) {
+    if (input) { input.style.borderColor = 'var(--accent)'; setTimeout(() => input.style.borderColor = '', 1500); }
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    // Use Nominatim to geocode the zip code
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?postalcode=${zip}&countrycodes=us&format=json&limit=1`,
+      { headers: { 'Accept-Language': 'en' } }
+    );
+    const data = await res.json();
+
+    if (!data || !data.length) {
+      if (input) {
+        input.style.borderColor = '#f08080';
+        input.placeholder = 'Zip not found — try again';
+        setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'Enter zip code (e.g. 77044)'; }, 2500);
+      }
+      btn.disabled = false;
+      btn.textContent = 'Search';
+      return;
+    }
+
+    const result = data[0];
+    const lat = parseFloat(result.lat);
+    const lon = parseFloat(result.lon);
+    // Build a clean location name from the display_name
+    const parts = result.display_name.split(',');
+    const city = parts[0].trim();
+    const state = parts.length > 3 ? parts[parts.length - 3].trim() : 'TX';
+    const locationName = `${city}, ${state} (${zip})`;
+
+    wxLoadZip(zip, locationName, lat, lon);
+
+  } catch(e) {
+    console.error('Zip search error:', e);
+    const body = document.getElementById('wxBody');
+    if (body) body.innerHTML = '<div style="padding:20px;text-align:center;color:#f08080;font-size:12px;">Could not find zip code. Check your connection.</div>';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Search';
+}
+
+// On weather open, restore last location and show recent zips
+const _origToggleWeather = toggleWeather;
+toggleWeather = function() {
+  _origToggleWeather();
+  // Restore last saved location
+  try {
+    const saved = localStorage.getItem('ysd_wx_last');
+    if (saved) {
+      const loc = JSON.parse(saved);
+      _wxLat = loc.lat; _wxLon = loc.lon; _wxLocationName = loc.name;
+      const label = document.getElementById('wxLocationLabel');
+      if (label) label.textContent = loc.name;
+    }
+  } catch(e) {}
+  wxRenderRecentZips();
+};
+
+// Save location after fetch
+const _origFetchWeather = fetchWeather;
+fetchWeather = async function(lat, lon, name) {
+  await _origFetchWeather(lat, lon, name);
+  try { localStorage.setItem('ysd_wx_last', JSON.stringify({ lat: _wxLat, lon: _wxLon, name: _wxLocationName })); } catch(e) {}
+};
+
+// Seed Houston as first recent if empty
+if (!wxGetRecentZips().length) {
+  wxSaveRecentZip({ zip: '77044', name: 'Houston, TX (77044)', lat: 29.7604, lon: -95.3698 });
+  wxSaveRecentZip({ zip: '77429', name: 'Cypress, TX (77429)', lat: 29.9691, lon: -95.6972 });
+  wxSaveRecentZip({ zip: '77583', name: 'Iowa Colony, TX (77583)', lat: 29.5493, lon: -95.4335 });
+}
+
 </script>
 
 <!-- ═══════════════════════════════════════════
@@ -3859,17 +4968,29 @@ function onEnterMessages() {
   <div class="wx-panel" id="wxPanel">
 
     <div class="wx-panel-header">
-      <div class="wx-panel-title">⛅ <span>Houston</span> Weather</div>
+      <div class="wx-panel-title">Weather — <span id="wxLocationLabel">Houston, TX</span></div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button id="wxRefreshBtn" class="wx-close" onclick="fetchWeather()" title="Refresh weather" style="font-size:13px;">↺</button>
+        <button id="wxRefreshBtn" class="wx-close" onclick="fetchWeather()" title="Refresh" style="font-size:11px;letter-spacing:1px;width:auto;padding:0 8px;font-family:'Barlow Condensed',sans-serif;">Refresh</button>
         <button class="wx-close" onclick="closeWeather()">✕</button>
       </div>
     </div>
 
+    <!-- Zip Code Search -->
+    <div class="wx-zip-bar">
+      <input class="wx-zip-input" id="wxZipInput" type="text" maxlength="10"
+        placeholder="Enter zip code (e.g. 77044)"
+        onkeydown="if(event.key==='Enter')searchWeatherByZip()"
+        oninput="this.value=this.value.replace(/[^0-9]/,'')"
+      />
+      <button class="wx-zip-btn" id="wxZipBtn" onclick="searchWeatherByZip()">Search</button>
+    </div>
+    <!-- Recent Zips -->
+    <div class="wx-zip-recents" id="wxZipRecents" style="display:none;"></div>
+
     <div class="wx-body" id="wxBody">
-      <div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">⟳ LOADING WEATHER…</div>
+      <div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:2px;">Loading weather…</div>
     </div><!-- /wx-body -->
-    <div class="wx-panel-footer" id="wxFooter">Open-Meteo · Houston, TX · YSD Field Ops</div>
+    <div class="wx-panel-footer" id="wxFooter">Open-Meteo · YSD Field Ops</div>
   </div><!-- /wx-panel -->
 </div><!-- /wx-overlay -->
 
@@ -3883,13 +5004,13 @@ function onEnterMessages() {
   <div class="msg-sidebar">
     <div class="msg-tabs">
       <button class="msg-tab active" id="msgtab-announce" onclick="switchMsgTab('announce')">
-        📢 Announcements<span class="msg-badge" id="badge-announce"></span>
+         Announcements
       </button>
       <button class="msg-tab" id="msgtab-group" onclick="switchMsgTab('group')">
-        👥 Group Chat<span class="msg-badge" id="badge-group"></span>
+         Group Chat
       </button>
       <button class="msg-tab" id="msgtab-dm" onclick="switchMsgTab('dm')">
-        💬 Direct<span class="msg-badge" id="badge-dm"></span>
+         Direct
       </button>
     </div>
     <!-- DM User List (shown when DM tab active) -->
@@ -3900,22 +5021,23 @@ function onEnterMessages() {
   <div class="msg-chat-area">
     <div class="msg-chat-header">
       <div>
-        <div class="msg-chat-title" id="msgChatTitle">📢 Announcements</div>
+        <div class="msg-chat-title" id="msgChatTitle"> Announcements</div>
         <div class="msg-chat-sub" id="msgChatSub">Admin posts only · Read by all</div>
       </div>
     </div>
     <div class="msg-messages" id="msgMessages">
-      <div class="msg-loading">⟳ LOADING…</div>
+      <div class="msg-loading"> LOADING…</div>
     </div>
     <div class="msg-input-bar" id="msgInputBar">
       <textarea class="msg-input" id="msgInput" placeholder="Type a message…" rows="1"
         onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
         oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
-      <button class="msg-send-btn" onclick="sendMessage()" id="msgSendBtn">➤</button>
+      <button class="msg-send-btn" onclick="sendMessage()" id="msgSendBtn"></button>
     </div>
   </div>
 
 </div>
 
+</div><!-- /desktop-main -->
 </body>
 </html>
